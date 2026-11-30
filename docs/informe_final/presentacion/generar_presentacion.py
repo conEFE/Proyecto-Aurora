@@ -1,450 +1,673 @@
 # -*- coding: utf-8 -*-
-"""Presentación de defensa del informe final (pauta de la comisión) sobre la estética de la presentación de la U2.
-Requiere base2.pptx (diapositivas de la U2 ya duplicadas y ordenadas) y las capturas cap_*.png."""
-import re
-from pptx.util import Inches, Pt
-from pptx.dml.color import RGBColor
-from pptx.enum.shapes import MSO_SHAPE
-from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+"""Presentación de defensa del Informe Final (versión formal, 30-11-2026).
 
-exec(open("lib_presentacion.py", encoding="utf-8").read())
+Usa solo el marco de la plantilla de la Unidad 2 (portada, diseño «2_Contenido» con barras, logo y pie, y diapositiva
+de cierre). El contenido es texto, tablas y figuras tomados del informe, citando su numeración; sin tarjetas con
+íconos, cifras destacadas ni frases de remate.
+
+Uso (desde esta carpeta):  python3 generar_presentacion.py
+Entrada: plantilla_u2.pptx y ../figuras/. Salida: Presentacion_Aurora_Informe_Final.pptx
+"""
+import copy
+from pptx import Presentation
+from pptx.chart.data import CategoryChartData
+from pptx.dml.color import RGBColor
+from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION
+from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+from pptx.oxml.ns import qn
+from pptx.util import Inches, Pt
+from PIL import Image
 
 FIG = "../figuras/"
-RED, GRAY, PINK, TXT = RGBColor(0xC0, 0, 0), RGBColor(0xF2, 0xF2, 0xF2), RGBColor(0xFB, 0xED, 0xED), RGBColor(0x53, 0x53, 0x53)
+RED, TXT, GRIS, BLANCO = RGBColor(0xC0, 0, 0), RGBColor(0x53, 0x53, 0x53), RGBColor(0xF2, 0xF2, 0xF2), RGBColor(0xFF, 0xFF, 0xFF)
+X0, W0 = 1.5, 23.66          # margen izquierdo y ancho útil (in)
+Y0 = 2.75                     # inicio del contenido bajo el título
+
+prs = Presentation("plantilla_u2.pptx")
+SLIDES = list(prs.slides)
+PORTADA = SLIDES[0]
+CIERRE = next(s for s in SLIDES if any(sh.has_text_frame and "Gracias por su atención" in sh.text_frame.text for sh in s.shapes))
+LAYOUT = next(l for m in prs.slide_masters for l in m.slide_layouts if l.name == "2_Contenido")
+
+# Se eliminan todas las diapositivas de la plantilla salvo la portada y el cierre
+lst = prs.slides._sldIdLst
+for sld, s in zip(list(lst), SLIDES):
+    if s not in (PORTADA, CIERRE):
+        prs.part.drop_rel(sld.get(qn("r:id")))
+        lst.remove(sld)
 
 
-def front(slide, *sids):
-    for sid in sids:
-        e = sh(slide, sid)._element; t = e.getparent(); t.remove(e); t.append(e)
+# ------------------------------------------------------------------ utilidades
+def _run(p, text, size, color=TXT, bold=False, italic=False):
+    r = p.add_run(); r.text = text
+    f = r.font; f.size = Pt(size); f.color.rgb = color; f.bold = bold; f.italic = italic
+    return r
 
 
-def card(slide, x, y, w, h, title, lines, strong=False, name="Tarjeta"):
-    box = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h))
-    box.name = name
-    box.fill.solid(); box.fill.fore_color.rgb = PINK if strong else GRAY
-    box.line.fill.background(); box.shadow.inherit = False
-    tf = box.text_frame; tf.word_wrap = True; tf.vertical_anchor = MSO_ANCHOR.TOP
-    for side in ("left", "right"):
-        setattr(tf, "margin_" + side, Inches(0.22))
-    tf.margin_top = Inches(0.2); tf.margin_bottom = Inches(0.1)
-    p = tf.paragraphs[0]; p.alignment = PP_ALIGN.LEFT; r = p.add_run(); r.text = title
-    r.font.bold = True; r.font.size = Pt(28); r.font.color.rgb = RED
-    p.space_after = Pt(8)
-    for ln in lines:
-        q = tf.add_paragraph(); q.space_after = Pt(6); q.alignment = PP_ALIGN.LEFT
-        rr = q.add_run(); rr.text = ln; rr.font.size = Pt(23); rr.font.color.rgb = TXT
-    return box
+def _bullet(p, on):
+    pPr = p._p.get_or_add_pPr()
+    for tag in ("a:buNone", "a:buChar", "a:buAutoNum"):
+        for e in pPr.findall(qn(tag)):
+            pPr.remove(e)
+    if on:
+        pPr.set("marL", str(int(Inches(0.38)))); pPr.set("indent", str(int(-Inches(0.38))))
+        bu = pPr.makeelement(qn("a:buChar"), {"char": "•"}); pPr.append(bu)
+    else:
+        pPr.set("marL", "0"); pPr.set("indent", "0")
+        pPr.append(pPr.makeelement(qn("a:buNone"), {}))
 
 
-def textbox(slide, x, y, w, h, text, size=16, color=TXT, italic=False):
-    tb = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
+def nueva(seccion, titulo):
+    """Diapositiva de contenido con el marco de la plantilla: sección arriba a la izquierda y título a la derecha."""
+    s = prs.slides.add_slide(LAYOUT)
+    for ph in list(s.placeholders):
+        if ph.placeholder_format.idx == 13:
+            ph.text_frame.text = seccion
+            _bullet(ph.text_frame.paragraphs[0], False)
+        else:
+            ph._element.getparent().remove(ph._element)
+    tb = s.shapes.add_textbox(Inches(10.9), Inches(1.39), Inches(14.8), Inches(0.71))
     tf = tb.text_frame; tf.word_wrap = True
+    p = tf.paragraphs[0]; p.alignment = PP_ALIGN.RIGHT
+    _run(p, titulo, 30, RED)
+    return s
+
+
+def texto(s, x, y, w, h, bloques, size=24, after=10):
+    """bloques: lista de str (párrafo), ("•", str) viñeta o ("h", str) subtítulo en negrita."""
+    tb = s.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
+    tf = tb.text_frame; tf.word_wrap = True; tf.vertical_anchor = MSO_ANCHOR.TOP
     for side in ("left", "right", "top", "bottom"):
         setattr(tf, "margin_" + side, 0)
-    r = tf.paragraphs[0].add_run(); r.text = text; r.font.size = Pt(size); r.font.color.rgb = color; r.font.italic = italic
+    first = True
+    for b in bloques:
+        p = tf.paragraphs[0] if first else tf.add_paragraph()
+        first = False
+        p.space_after = Pt(after); p.line_spacing = 1.1
+        if isinstance(b, tuple) and b[0] == "•":
+            _bullet(p, True); _run(p, b[1], size)
+        elif isinstance(b, tuple) and b[0] == "h":
+            _bullet(p, False); p.space_before = Pt(6); _run(p, b[1], size, bold=True)
+        else:
+            _bullet(p, False); _run(p, b, size)
     return tb
 
 
-def recolor_tag(slide, sid, fill, text):
-    e = sh(slide, sid)._element
-    xml_cols = e.findall(".//" + qn("a:srgbClr"))
-    if len(xml_cols) >= 2:
-        xml_cols[0].set("val", fill); xml_cols[1].set("val", text)
+def tabla(s, x, y, anchos, filas, size=20, alto=0.62, negrita_col0=False, alinear=None, alto_enc=None, arriba=False, negrita_ultima=False):
+    """Tabla con encabezado rojo y filas alternas blanco/gris. alinear: {col: PP_ALIGN}."""
+    n, m = len(filas), len(anchos)
+    gf = s.shapes.add_table(n, m, Inches(x), Inches(y), Inches(sum(anchos)), Inches(alto * n))
+    t = gf.table
+    tblPr = gf._element.find(".//" + qn("a:tblPr"))
+    sid = tblPr.find(qn("a:tableStyleId"))
+    if sid is None:
+        sid = tblPr.makeelement(qn("a:tableStyleId"), {}); tblPr.append(sid)
+    sid.text = "{2D5ABB26-0587-4C30-8999-92F81FD0307C}"  # sin estilo: los colores se fijan abajo
+    for j, w in enumerate(anchos):
+        t.columns[j].width = Inches(w)
+    for i, fila in enumerate(filas):
+        t.rows[i].height = Inches(alto_enc if (i == 0 and alto_enc) else alto)
+        for j in range(m):
+            c = t.cell(i, j)
+            c.fill.solid(); c.fill.fore_color.rgb = RED if i == 0 else (BLANCO if i % 2 else GRIS)
+            c.margin_left = c.margin_right = Inches(0.14); c.margin_top = c.margin_bottom = Inches(0.06)
+            c.vertical_anchor = MSO_ANCHOR.TOP if (arriba and i > 0) else MSO_ANCHOR.MIDDLE
+            tf = c.text_frame; tf.word_wrap = True
+            p = tf.paragraphs[0]
+            if alinear and j in alinear:
+                p.alignment = alinear[j]
+            val = fila[j] if j < len(fila) else ""
+            _run(p, val, size, BLANCO if i == 0 else TXT,
+                 bold=(i == 0 or (negrita_col0 and j == 0) or (negrita_ultima and i == n - 1)))
+    return gf
 
 
-# ================================================================ PRINCIPAL
-# ---- 0. Portada
-s = SL[0]
-set_text(sh(s, 174), "Informe final")
-notes(s, "(15 s) Presentamos Proyecto Aurora: una plataforma web que apoya la detección temprana y la priorización de casos sospechosos de cáncer de mama. Apoya, no reemplaza, el criterio médico.")
+def figura(s, ruta, x, y, w, h, leyenda=None, fuente=None):
+    """Imagen ajustada al recuadro, con la leyenda del informe arriba y la fuente abajo."""
+    top = y
+    if leyenda:
+        texto(s, x, y, w, 0.5, [leyenda], size=20, after=0)
+        top = y + 0.62
+    hh = h - (0.62 if leyenda else 0) - (0.5 if fuente else 0)
+    iw, ih = Image.open(ruta).size
+    k = min(w / iw, hh / ih)
+    nw, nh = iw * k, ih * k
+    s.shapes.add_picture(ruta, Inches(x + (w - nw) / 2), Inches(top), Inches(nw), Inches(nh))
+    if fuente:
+        texto(s, x, top + nh + 0.08, w, 0.4, [fuente], size=16, after=0)
 
-# ---- 1. Identificación del problema
-s = SL[1]
-set_text(sh(s, 2), "Problema"); set_text(sh(s, 3), "Identificación del problema")
-move(s, 13, left=2.08); move(s, 9, left=10.18); move(s, 5, left=18.27); front(s, 13, 9, 5)
-set_text(sh(s, 6), "NECESIDAD")
-set_text(sh(s, 7), ["La gestión inicial de un caso sospechoso reúne antecedentes, imágenes y plazos",
-                    "Priorizar exige criterios explícitos y trazables, separados del diagnóstico",
-                    "Son datos de salud sensibles: consentimiento, roles y bitácora"])
-set_text(sh(s, 10), "IMPACTO")
-set_text(sh(s, 11), ["5.141 casos nuevos y 1.829 muertes al año en Chile (GLOBOCAN 2024)",
-                     "Las garantías GES fijan plazos máximos de diagnóstico y tratamiento",
-                     "Detectar y priorizar a tiempo cambia el pronóstico"])
-set_text(sh(s, 14), "SOLUCIÓN PROPUESTA")
-set_text(sh(s, 15), ["Plataforma web que gestiona el caso del registro al reporte firmado",
-                     "Triage automático con reglas que configuran los médicos",
-                     "IA como insumo: el médico revisa, valida y decide"])
-set_text(sh(s, 16), "Aurora ordena y prioriza los casos; la decisión clínica sigue siendo del médico.")
-notes(s, "(45 s) La necesidad: la gestión inicial de un caso sospechoso reúne antecedentes, imágenes y plazos, y priorizar exige criterios explícitos y trazables. El impacto: en Chile hay más de cinco mil casos nuevos al año y las garantías GES fijan plazos máximos, por lo que priorizar a tiempo importa. La solución: una plataforma web que gestiona el caso completo, calcula un triage con reglas que configuran los médicos y usa la IA solo como un insumo más.")
 
-# ---- 2. Modelo CANVAS
-s = SL[3]
-set_text(sh(s, 2), "Modelo de negocio"); set_text(sh(s, 3), "Modelo de negocio CANVAS")
-delete(s, *range(4, 17))
-W, G, X0, Y0, HT, HB = 4.57, 0.2, 1.5, 2.85, 6.9, 2.75
-col = lambda i: X0 + i * (W + G)
-half = (HT - G) / 2
-card(s, col(0), Y0, W, HT, "SOCIOS CLAVE", ["AWS: infraestructura en la nube", "Institución de referencia y su red de clínicas (sin acuerdo formal)", "Médicos revisores: validan el triage y el modelo", "Datos públicos CBIS-DDSM y CMMD"], strong=True)
-card(s, col(1), Y0, W, half, "ACTIVIDADES CLAVE", ["Desarrollo y mantención", "Implementación y soporte", "Validación del modelo"])
-card(s, col(1), Y0 + half + G, W, half, "RECURSOS CLAVE", ["Plataforma y modelo propios", "Equipo de tres personas", "Infraestructura en AWS"])
-card(s, col(2), Y0, W, HT, "PROPUESTA DE VALOR", ["Gestión del caso completo y priorización configurable", "IA como insumo, validada por el médico imagen por imagen", "Solo navegador: sin integrar HIS, RIS ni PACS", "Trazabilidad y derechos de los titulares (Ley 21.719)"], strong=True)
-card(s, col(3), Y0, W, half, "RELACIÓN", ["Soporte L–V 08–20 h con niveles de servicio", "Triage ajustado con los médicos"])
-card(s, col(3), Y0 + half + G, W, half, "CANALES", ["Venta directa, partiendo por la red de la institución de referencia", "Servicio web (SaaS)"])
-card(s, col(4), Y0, W, HT, "SEGMENTOS", ["Clínicas privadas medianas con imagenología (RM, Valparaíso y Biobío)", "Centros de diagnóstico mamario y oncológicos", "Mercado disponible: 121 instituciones privadas"], strong=True)
-wb = (5 * W + 4 * G - G) / 2
-card(s, X0, Y0 + HT + G, wb, HB, "ESTRUCTURA DE COSTOS", ["Inversión inicial de $70 M · prototipo de $47,1 M (8 meses)", "Remuneraciones, licencias, nube (≈ USD 26/mes la demostración) y soporte"], strong=True)
-card(s, X0 + wb + G, Y0 + HT + G, wb, HB, "FUENTES DE INGRESOS", ["Suscripción de $1.200.000 al mes por establecimiento", "De 5 clientes ($72 M) en el año 1 a 26 ($374,4 M) en el año 5"], strong=True)
-textbox(s, X0, Y0 + HT + G + HB + 0.12, 23.66, 0.5, "Elaborado con los datos del informe: mercado, costos y flujo de caja (cap. XIV) y diferenciación (cap. IV). Destacados: los cinco elementos fundamentales.", size=18)
-notes(s, "(60 s) Los cinco elementos fundamentales están destacados. Segmentos: clínicas privadas medianas con imagenología, centros de diagnóstico mamario y oncológicos; el mercado disponible son 121 instituciones privadas. Propuesta de valor: gestionar el caso completo con una priorización que configuran los médicos, sin integraciones previas. Socios clave: AWS, la institución de referencia y su red, aún sin acuerdo formal, y médicos revisores. Ingresos: una suscripción de 1,2 millones al mes por establecimiento, de 5 a 26 clientes en cinco años. Costos: una inversión de 70 millones; el prototipo costó 47 millones en ocho meses.")
+def nota(s, t):
+    s.notes_slide.notes_text_frame.text = t
 
-# ---- 3. Tecnologías seleccionadas
-s = SL[4]
-set_text(sh(s, 3), "Tecnologías seleccionadas")
-set_text(sh(s, 14), "PostgreSQL 16 (Amazon RDS) · imágenes cifradas con Fernet en S3")
-set_text(sh(s, 18), "PyTorch: CNN ResNet18 · Ultralytics YOLO11s")
-set_text(sh(s, 19), "PROTOTIPO")
-set_text(sh(s, 22), "Docker · GitHub Actions · AWS · Caddy · Tailscale")
-set_text(sh(s, 23), "EN USO"); recolor_tag(s, 23, "2E8B57", "FFFFFF")
-set_text(sh(s, 29), "Servicios: GitHub Team, Figma y Microsoft 365; AWS con plan gratuito y créditos")
-notes(s, "(30 s) Interfaz en React con TypeScript; API en FastAPI con SQLAlchemy y Alembic; datos en PostgreSQL sobre Amazon RDS e imágenes cifradas en S3. La IA usa PyTorch con una CNN ResNet18 y YOLO11s, como prototipo. Se despliega con Docker y GitHub Actions en AWS, con Caddy para HTTPS y Tailscale para llegar al equipo con GPU. Todo el software base es de código abierto.")
 
-# ---- 4. Evaluación y selección tecnológica
-s = SL[5]
-set_text(sh(s, 3), "Evaluación y selección tecnológica")
-set_text(sh(s, 4), "CUANTITATIVA: CRITERIOS Y PESOS (AHP)")
-set_text(sh(s, 29), ["CUALITATIVA: EL CASO DE LA API",
-                     "FastAPI y Django REST empatan con pesos iguales; se eligió FastAPI por su modelo asíncrono, la validación con Pydantic y la documentación automática."])
-notes(s, "(45 s) Ejemplo cuantitativo: una matriz ponderada con cinco criterios; los pesos salen de una comparación por pares (AHP) con razón de consistencia 0,013, bajo el límite de 0,10. Cada alternativa se puntuó de 1 a 5 con una escala anclada. Ejemplo cualitativo: en la API, FastAPI y Django REST empatan con pesos iguales; elegimos FastAPI por su modelo asíncrono, la validación con Pydantic y la documentación automática.")
+def pie(s, t):
+    """Nota al pie, en la parte inferior del área de contenido."""
+    texto(s, X0, 12.55, W0, 0.5, [t], size=16, after=0)
 
-# ---- 5. Casos de uso principales
-s = SL[6]
-set_text(sh(s, 2), "Casos de uso"); set_text(sh(s, 3), "Casos de uso principales")
-put_image(s, 5, FIG + "cap10_casos_uso.png")
-set_text(sh(s, 7), ["CUATRO ROLES, MÍNIMO PRIVILEGIO", "Administrativo: pacientes, casos e imágenes", "Médico: triage, revisión, validación y firma",
-                    "Administrador: usuarios · Jefatura: indicadores"])
-set_text(sh(s, 19), ["RF02 pacientes: CU04 · RF04 exámenes: CU06 · RF05 triage: CU08–CU10",
-                     "RF06 reporte firmado: CU12 y CU16 · RF08 IA: CU07 y CU15",
-                     "RF07 indicadores: CU14 y CU19 · RF01 acceso: CU01, CU02 y CU20"])
-notes(s, "(35 s) Son 20 casos de uso y cuatro actores con mínimo privilegio. La cadena principal responde al problema: cargar un examen (CU06) desencadena el análisis (CU07) y el triage (CU08), y el caso aparece ordenado en la cola (CU09). El médico revisa, valida la IA y firma el reporte. Cada caso de uso se traza a un requerimiento: por ejemplo, RF05 triage con CU08 a CU10 y RF06 reporte firmado con CU12 y CU16.")
 
-# ---- 6. Arquitectura e infraestructura
-s = SL[9]
-set_text(sh(s, 3), "Infraestructura desplegada en AWS")
-put_image(s, 5, FIG + "cap10_infraestructura.png")
-set_text(sh(s, 7), ["AWS · US-EAST-2 (OHIO)", "EC2 con contenedores · RDS PostgreSQL privado y cifrado · S3 cifrado · Route 53 · CloudWatch"])
-set_text(sh(s, 8), "COMPONENTES Y CONTINUIDAD")
-set_text(sh(s, 11), "Caddy: HTTPS y proxy inverso hacia la API")
-set_text(sh(s, 14), "Respaldo diario de la base en S3; restauración probada")
-set_text(sh(s, 17), "Chequeo de /health cada minuto con alarma por correo")
-set_text(sh(s, 20), "Modelo en PC con GPU por Tailscale; respaldo en AWS planificado")
-notes(s, "(40 s) El usuario entra por HTTPS a demo.auroracare.cl, resuelto por Route 53. Un servidor EC2 ejecuta los contenedores: Caddy termina TLS y sirve el sitio, y la API FastAPI atiende las solicitudes. La base PostgreSQL está en RDS, privada y cifrada; las imágenes van cifradas a S3. Hay respaldo diario de la base con restauración probada y un chequeo de disponibilidad cada minuto con alarma por correo. El modelo corre en un equipo con GPU por Tailscale; la versión 2.12.0 permite un respaldo en AWS, todavía planificado.")
+# ================================================================ PORTADA
+for shp in PORTADA.shapes:
+    if shp.has_text_frame and shp.text_frame.text.strip() == "Desarrollo e implementación":
+        r = shp.text_frame.paragraphs[0].runs
+        r[0].text = "Informe final"
+        for extra in r[1:]:
+            extra.text = ""
+nota(PORTADA, "(15 s) Presentamos Proyecto Aurora, una plataforma web de apoyo a la detección temprana y la priorización de "
+     "casos sospechosos de cáncer de mama. La plataforma apoya y no reemplaza el criterio médico.")
 
-# ---- 7. Factibilidad económica
-s = SL[10]
-set_text(sh(s, 2), "Factibilidad")
-set_text(sh(s, 33), ["Recursos humanos, licencias y operación", "$30.353.000"])
-set_text(sh(s, 34), ["Contingencia (25%)", "$9.414.928"])
-set_text(sh(s, 35), ["Equipamiento", "$4.866.710"])
-set_text(sh(s, 36), ["Infraestructura en la nube", "$2.440.000"])
-set_text(sh(s, 39), "$47.074.638")
-set_text(sh(s, 41), ["SUPUESTOS", "Inversión inicial de $70 M", "Suscripción de $1.200.000 al mes", "De 5 a 26 clientes en 5 años", "VAN positivo con ≥ 75,2% de los clientes"])
-set_text(sh(s, 30), "El flujo acumulado se vuelve positivo en el año 3")
-notes(s, "(45 s) El prototipo costó 47 millones en ocho meses, la mayor parte en recursos humanos; la demostración en AWS cuesta cerca de 26 dólares al mes. Para la fase comercial, con una inversión de 70 millones y una suscripción de 1,2 millones mensuales, el VAN es de 134,8 millones a una tasa de 14%, la TIR de 45% y la inversión se recupera en 2,84 años. La variable crítica es la demanda: el VAN sigue positivo mientras se capte al menos el 75% de los clientes proyectados.")
+# ================================================================ 1. PROBLEMA
+s = nueva("Problema", "Identificación del problema")
+texto(s, X0, Y0, 11.4, 9.6, [
+    ("h", "Necesidad"),
+    "No existe una solución integrada que centralice la información de pacientes y casos con sospecha de cáncer de mama, "
+    "organice su priorización y permita seguir las etapas del proceso de atención (cap. II).",
+    ("•", "Antecedentes, exámenes e imágenes distribuidos entre distintos medios."),
+    ("•", "Priorización sin criterios explícitos ni estandarizados."),
+    ("•", "Sin indicadores consolidados de estados y tiempos."),
+])
+texto(s, 13.5, Y0, 11.66, 9.6, [
+    ("h", "Impacto"),
+    ("•", "En Chile se registran cerca de 5.141 casos nuevos y 1.829 defunciones al año (GLOBOCAN 2024)."),
+    ("•", "Las Garantías Explícitas en Salud fijan plazos máximos: 45 días para confirmar el diagnóstico, 45 para la "
+          "etapificación y 30 para iniciar el tratamiento."),
+    ("h", "Solución propuesta"),
+    "Una plataforma web que gestiona pacientes, casos, exámenes e imágenes, prioriza con un módulo de triage "
+    "configurable y entrega reportes e indicadores. La evaluación y la decisión diagnóstica siguen siendo del profesional de salud.",
+])
+nota(s, "(45 s) El problema es la ausencia de una solución integrada para la gestión inicial de estos casos: la información "
+     "está dispersa, la priorización no tiene criterios explícitos y no hay indicadores. El impacto: más de cinco mil casos "
+     "nuevos al año en Chile y plazos GES que exigen priorizar a tiempo. Nuestra propuesta es una plataforma web de apoyo a la "
+     "gestión y a la revisión clínica, que no reemplaza la decisión del médico.")
 
-# ---- 8. Demostración: guion
-s = SL[12]
-set_text(sh(s, 2), "Demostración"); set_text(sh(s, 3), "Demostración del software")
-set_text(sh(s, 5), ["PASO 1 · ADMINISTRATIVO", "REGISTRO Y CARGA"])
-set_text(sh(s, 6), ["CU01 Iniciar sesión", "CU04 Paciente y consentimiento", "CU05 Crear el caso", "CU06 Cargar mamografías"])
-set_text(sh(s, 9), ["PASO 2 · AUTOMÁTICO", "ANÁLISIS Y TRIAGE"])
-set_text(sh(s, 10), ["CU07 Análisis con IA (prototipo)", "CU08 Cálculo del nivel", "CU09 Cola priorizada", "CU10 Ajuste del nivel con motivo"])
-set_text(sh(s, 13), ["PASO 3 · MÉDICO Y GESTIÓN", "REVISIÓN Y REPORTE"])
-set_text(sh(s, 14), ["CU11 Revisión del caso", "CU15 Validación de la IA", "CU16 y CU12 Firma y reporte PDF", "CU14 Dashboard · CU19 Comparador"])
-set_text(sh(s, 15), "En vivo en demo.auroracare.cl con datos ficticios; si falla la red, se usan las capturas siguientes")
-set_text(sh(s, 16), "Cada paso de la demostración corresponde a un caso de uso y a su requerimiento.")
-notes(s, "(30 s + demostración en vivo) Guion: como administrativo, ingresar, registrar un paciente con consentimiento, crear el caso y cargar las mamografías. La plataforma analiza las imágenes y calcula el nivel; el caso aparece en la cola. Como médico, revisar el caso, validar el resultado de la IA, ajustar el nivel si corresponde, firmar y descargar el reporte. Cerrar con el dashboard y el comparador de médicos.")
+s = nueva("Problema", "Soluciones existentes y diferenciación")
+tabla(s, X0, Y0, [4.4, 8.3, 10.96], [
+    ["Dimensión", "Productos CADe/CADx (Transpara, Lunit INSIGHT MMG, ProFound AI)", "Proyecto Aurora"],
+    ["Objeto principal", "Análisis de la imagen: hallazgos y puntaje de sospecha por examen", "Gestión del caso: paciente, consentimiento, exámenes, triage, revisión, reporte e indicadores"],
+    ["Priorización", "Puntaje de la imagen", "Reglas clínicas configurables (BI-RADS, síntomas, antecedentes, edad); el resultado del modelo es un insumo más"],
+    ["Integración", "PACS y estaciones de lectura; formato DICOM", "Navegador web; no requiere HIS, RIS ni PACS"],
+    ["Condición regulatoria", "Autorización FDA 510(k) y marcado CE", "Prototipo sin autorización sanitaria ni validación clínica"],
+    ["Trazabilidad", "Según el producto y la integración", "Consentimiento versionado, solicitudes de titulares y bitácora de auditoría"],
+    ["Costo", "Licencia comercial", "Código abierto; suscripción proyectada de $1.200.000 mensuales"],
+], size=20, alto=1.18, negrita_col0=True)
+pie(s, "Fuente: Informe Final, Tabla 6.")
+nota(s, "(40 s) Existen productos de IA autorizados para mamografía. Analizan la imagen y requieren integración con PACS. Aurora "
+     "se diferencia en que gestiona el caso completo y prioriza con reglas clínicas configurables, usando el modelo solo como un "
+     "insumo. A diferencia de esos productos, es un prototipo sin autorización sanitaria.")
 
-# ---- 9. Capturas (respaldo de la demostración)
-s = SL[13]
-set_text(sh(s, 2), "Demostración"); set_text(sh(s, 3), "Pantallas principales")
-set_text(sh(s, 4), "Datos ficticios · «IA SIMULADA» = resultado sin valor clínico")
-for sid, img, cap_sid, cap in [(6, "cap_cola.png", 7, "CU09 · Cola de triage priorizada"),
-                               (9, "cap_caso.png", 10, "CU07, CU08 y CU15 · Caso con análisis y validación"),
-                               (12, "cap_dash.png", 13, "CU14 · Dashboard de indicadores"),
-                               (15, "cap_comp.png", 16, "CU19 · Comparador de médicos")]:
-    put_image(s, sid, img, mode="fill"); set_text(sh(s, cap_sid), cap)
-notes(s, "(20 s, o en lugar de la demostración en vivo) Cola priorizada por nivel, puntaje y espera; el caso con el análisis, la validación médica y la explicación del nivel; el dashboard de indicadores, y el comparador de médicos para la jefatura.")
+# ================================================================ 2. CANVAS
+s = nueva("Modelo de negocio", "Modelo de negocio CANVAS")
+canvas = [
+    ["Socios clave", "Actividades clave", "Propuesta de valor", "Relación con clientes", "Segmentos de clientes"],
+    ["Amazon Web Services (infraestructura).\nInstitución de salud para un piloto (sin acuerdo formal).\nMédicos revisores del triage y del modelo.",
+     "Desarrollo y mantención de la plataforma.\nImplementación y soporte.\nValidación del modelo.",
+     "Gestión del caso completo con priorización configurable por los médicos.\nResultado automatizado como apoyo, validado por el médico.\nFunciona en el navegador, sin integrar HIS, RIS ni PACS.",
+     "Soporte de lunes a viernes, 08:00 a 20:00, con niveles de servicio (Tabla 40).",
+     "Clínicas privadas medianas con imagenología en las regiones Metropolitana, de Valparaíso y del Biobío.\nCentros de diagnóstico mamario y oncológicos.\nMercado disponible: 121 instituciones."],
+    ["", "Recursos clave", "", "Canales", ""],
+    ["", "Plataforma y modelo propios.\nEquipo de tres integrantes.\nInfraestructura en AWS.", "", "Venta directa a instituciones.\nServicio web por suscripción.", ""],
+]
+g = tabla(s, X0, Y0, [4.73] * 5, canvas, size=18, alto=0.5, arriba=True)
+t = g.table
+for (r, c) in [(2, 0), (3, 0), (2, 2), (3, 2), (2, 4), (3, 4)]:
+    t.cell(r, c).fill.solid(); t.cell(r, c).fill.fore_color.rgb = GRIS if r % 2 == 0 else BLANCO
+t.cell(1, 0).merge(t.cell(3, 0)); t.cell(1, 2).merge(t.cell(3, 2)); t.cell(1, 4).merge(t.cell(3, 4))
+for c in (1, 3):  # subtítulos de la fila 2 con el mismo formato del encabezado
+    cell = t.cell(2, c); cell.fill.solid(); cell.fill.fore_color.rgb = RED
+    for r_ in cell.text_frame.paragraphs[0].runs:
+        r_.font.color.rgb = BLANCO; r_.font.bold = True
+for r, h in enumerate([0.55, 2.7, 0.55, 1.7]):
+    t.rows[r].height = Inches(h)
+tabla(s, X0, 9.0, [11.83, 11.83], [
+    ["Estructura de costos", "Fuentes de ingresos"],
+    ["Inversión inicial de $70.000.000; costos operacionales de $108 a $174 millones al año (Tabla 62).\nPrototipo: $47.074.638 (Tabla 58).",
+     "Suscripción mensual de $1.200.000 por establecimiento.\nDe 5 clientes ($72 millones) en el año 1 a 26 ($374,4 millones) en el año 5 (Tabla 57)."],
+], size=18, alto=1.3, alto_enc=0.55, arriba=True)
+pie(s, "Elaboración propia a partir de los capítulos IV y XIV del Informe Final.")
+nota(s, "(60 s) Los segmentos son clínicas privadas medianas con imagenología y centros de diagnóstico mamario y oncológicos; el "
+     "mercado disponible son 121 instituciones. La propuesta de valor es gestionar el caso completo con una priorización que "
+     "configuran los médicos, sin integraciones previas. Los socios clave son AWS, una institución para el piloto, que aún no tiene "
+     "acuerdo formal, y médicos revisores. Los ingresos vienen de una suscripción de 1,2 millones mensuales por establecimiento. "
+     "Los costos parten con una inversión de 70 millones.")
 
-# ---- 10. Conclusiones
-s = SL[14]
-set_text(sh(s, 4), "Aurora es un prototipo funcional, desplegado, probado y declarado con transparencia.")
-set_text(sh(s, 7), "Plataformas y metodología elegidas con matrices ponderadas")
-set_text(sh(s, 10), "Triage configurable, revisión y firma; la IA es apoyo")
-set_text(sh(s, 13), "AUC 0,838 por paciente; sin validación clínica todavía")
-set_text(sh(s, 16), "VAN de $134,8 M; el piloto es la prueba clave")
-set_text(sh(s, 17), "Próximos pasos: desplegar la 2.12.0, repetir la prueba de carga en AWS, validar el modelo con médicos y formalizar un piloto.")
-notes(s, "(30 s) En síntesis: decisiones con criterio, el médico decide, una IA medida y no prometida, y un proyecto viable si se valida la demanda. Próximos pasos: desplegar la 2.12.0, repetir la prueba de carga en AWS, validar el modelo con médicos y formalizar un piloto.")
-notes(SL[15], "(5 s) Gracias. Quedamos atentos a sus preguntas.")
+# ================================================================ 3. TECNOLOGÍAS
+s = nueva("Tecnologías", "Tecnologías seleccionadas")
+tabla(s, X0, Y0, [4.6, 11.2, 7.86], [
+    ["Capa", "Tecnología", "Uso en Aurora"],
+    ["Frontend", "React 18, TypeScript, Vite, Tailwind CSS; jsPDF", "Interfaz web y reportes PDF"],
+    ["Backend", "Python, FastAPI, Pydantic, SQLAlchemy 2, Alembic", "API REST y migraciones versionadas"],
+    ["Seguridad", "PyJWT, bcrypt, cryptography (Fernet)", "Sesiones, contraseñas y cifrado de imágenes"],
+    ["Datos", "PostgreSQL 16 (Amazon RDS); Amazon S3", "Base de datos e imágenes cifradas"],
+    ["Análisis automatizado", "PyTorch (CNN ResNet18); Ultralytics YOLO11s", "Clasificación y localización (prototipo)"],
+    ["Despliegue", "Docker, Docker Compose, Caddy, GitHub Actions", "Contenedores, HTTPS e integración continua"],
+    ["Calidad", "pytest, ruff, ESLint, OWASP ZAP", "Pruebas, análisis estático y escaneo de seguridad"],
+], size=20, alto=0.95, negrita_col0=True)
+pie(s, "Fuente: Informe Final, Tabla 26. Todo el software base es de código abierto.")
+nota(s, "(30 s) La interfaz está hecha en React con TypeScript, la API en FastAPI con SQLAlchemy y Alembic, y los datos en "
+     "PostgreSQL sobre Amazon RDS, con las imágenes cifradas en S3. El análisis automatizado usa PyTorch y YOLO como prototipo. "
+     "Se despliega con contenedores Docker, Caddy para HTTPS y GitHub Actions para la integración continua.")
+
+s = nueva("Tecnologías", "Evaluación y selección tecnológica")
+texto(s, X0, Y0, 11.0, 0.6, [("h", "Evaluación cuantitativa: matriz de decisión ponderada")], after=4)
+tabla(s, X0, Y0 + 0.75, [6.8, 1.6], [
+    ["Criterio", "Peso"],
+    ["C1 Adecuación técnica", "30%"], ["C2 Dominio del equipo", "25%"], ["C3 Costo", "15%"],
+    ["C4 Seguridad y ecosistema", "15%"], ["C5 Integración y escalabilidad", "15%"],
+], size=19, alto=0.62, alinear={1: PP_ALIGN.CENTER})
+tabla(s, X0, Y0 + 5.0, [3.0, 4.6, 4.6], [
+    ["Componente", "Elegida", "Segunda"],
+    ["Frontend", "React + TypeScript (4,70)", "Angular (4,10)"],
+    ["Backend", "FastAPI (4,60)", "Django REST (4,50)"],
+    ["Base de datos", "PostgreSQL (4,75)", "MySQL (4,15)"],
+    ["Nube", "AWS (4,45)", "Azure (4,05)"],
+    ["Detección (IA)", "YOLO (4,40)", "Faster R-CNN (3,90)"],
+], size=19, alto=0.62, negrita_col0=True)
+texto(s, 14.2, Y0, 10.96, 9.5, [
+    ("h", "Evaluación cualitativa: el caso del backend"),
+    "En cuatro de los cinco componentes, la alternativa elegida supera a la segunda por al menos 0,40 puntos con cualquier "
+    "esquema de pesos. El backend es la excepción: con pesos iguales, FastAPI empata con Django REST Framework.",
+    "La elección de FastAPI se sustenta en razones cualitativas:",
+    ("•", "su modelo asíncrono permite invocar el servicio de inferencia sin bloquear la API;"),
+    ("•", "Pydantic valida los datos clínicos de entrada;"),
+    ("•", "la documentación OpenAPI automática facilita las pruebas de integración."),
+])
+pie(s, "Fuente: Informe Final, Tablas 20, 24 y 25. Puntaje de 1 a 5 con escala anclada; pesos verificados con AHP (razón de consistencia 0,013).")
+nota(s, "(45 s) Para la evaluación cuantitativa usamos una matriz de decisión ponderada con cinco criterios; los pesos se "
+     "verificaron con una comparación por pares AHP. En cuatro componentes la elegida gana con holgura. El ejemplo cualitativo es "
+     "el backend: con pesos iguales FastAPI empata con Django REST, y se eligió FastAPI por su modelo asíncrono, la validación con "
+     "Pydantic y la documentación automática.")
+
+# ================================================================ 4. CASOS DE USO
+s = nueva("Casos de uso", "Casos de uso principales")
+figura(s, FIG + "cap10_casos_uso.png", X0, Y0, 10.6, 10.2,
+       "Figura 8. Diagrama de casos de uso de la plataforma", "Fuente: Informe Final. En amarillo, CU17 a CU20.")
+texto(s, 12.9, Y0, 12.26, 9.6, [
+    ("h", "Actores y mínimo privilegio"),
+    ("•", "Personal administrativo: pacientes, casos e imágenes."),
+    ("•", "Médico: cola priorizada, revisión, validación del resultado automatizado, firma y parámetros del triage."),
+    ("•", "Administrador del sistema: usuarios, roles y bitácora de auditoría."),
+    ("•", "Jefatura y finanzas: indicadores agregados y comparador de médicos, sin acceso a datos clínicos."),
+    ("h", "Relación con el problema"),
+    "La carga de un examen (CU06) incluye el análisis de la imagen (CU07) y el cálculo del triage (CU08), de modo que el caso "
+    "llega priorizado a la cola (CU09). CU10 y CU13 aseguran que el criterio clínico prevalezca sobre el cálculo automático.",
+])
+nota(s, "(35 s) El diagrama tiene veinte casos de uso y cuatro actores con mínimo privilegio. La cadena principal responde al "
+     "problema: cargar un examen desencadena el análisis y el triage, y el caso aparece ordenado en la cola del médico. El médico "
+     "puede sobrescribir el nivel con un motivo y configurar los parámetros.")
+
+s = nueva("Casos de uso", "Casos de uso y requerimientos")
+tabla(s, X0, Y0, [6.5, 10.2, 4.4, 2.56], [
+    ["Caso de uso", "Descripción", "Actor", "Requerimiento"],
+    ["CU01 Iniciar sesión · CU02 Gestionar usuarios", "Acceso por rol y administración de cuentas", "Todos · Administrador", "RF01"],
+    ["CU04 Registrar paciente y consentimiento", "Datos, antecedentes y consentimiento versionado", "Administrativo, médico", "RF02"],
+    ["CU05 Caso clínico · CU06 Exámenes e imágenes", "Creación del caso y carga cifrada de imágenes", "Administrativo, médico", "RF03, RF04"],
+    ["CU07 Analizar imagen", "Resultado del modelo, identificado como prototipo o simulado", "Sistema", "RF08"],
+    ["CU08 Calcular triage · CU09 Cola · CU10 Sobrescribir", "Nivel de prioridad, cola ordenada y ajuste médico con motivo", "Sistema, médico", "RF05"],
+    ["CU11 Revisar caso · CU15 Validar informe de IA", "Revisión, resultado y validación por imagen", "Médico", "RF03, RF08"],
+    ["CU12 Reporte PDF · CU16 Firmar reporte", "Reporte clínico con firma del médico", "Médico", "RF06"],
+    ["CU14 Dashboard · CU19 Comparar médicos", "Indicadores de gestión y desempeño", "Médico, jefatura", "RF07"],
+    ["CU18 Solicitudes de titulares de datos", "Acceso, rectificación, supresión, oposición, portabilidad y bloqueo", "Administrativo, médico", "RF09"],
+], size=19, alto=0.92, negrita_col0=True, alinear={3: PP_ALIGN.CENTER})
+pie(s, "Fuente: Informe Final, Tablas 4 y 29. La trazabilidad hasta los casos de prueba está en la Tabla 50.")
+nota(s, "(40 s) Cada caso de uso se vincula con un requerimiento funcional: el registro de pacientes con RF02, el triage con RF05, el "
+     "reporte firmado con RF06, el análisis automatizado con RF08 y los derechos de los titulares con RF09. La matriz de "
+     "trazabilidad del informe los vincula además con las historias de usuario y los casos de prueba.")
+
+# ================================================================ 5. ARQUITECTURA E INFRAESTRUCTURA
+s = nueva("Arquitectura", "Arquitectura de la solución")
+figura(s, FIG + "cap10_arquitectura.png", X0, Y0, 16.3, 10.0,
+       "Figura 13. Arquitectura de la solución (software y hardware)", "Fuente: Informe Final.")
+texto(s, 18.4, Y0 + 0.6, 6.76, 9.4, [
+    ("•", "Arquitectura por capas implementada como monolito modular."),
+    ("•", "Solo la capa de lógica de negocio accede a los datos."),
+    ("•", "El análisis automatizado es un servicio independiente detrás de una interfaz de proveedor; si no responde, se usa "
+          "el proveedor simulado, identificado como tal."),
+], size=22)
+nota(s, "(40 s) La arquitectura es por capas y se implementó como un monolito modular. Solo la lógica de negocio accede a los "
+     "datos. El análisis automatizado está detrás de una interfaz de proveedor, lo que permitió desarrollar con un proveedor "
+     "simulado y conectar el modelo real sin cambiar la plataforma.")
+
+s = nueva("Arquitectura", "Infraestructura desplegada en AWS")
+figura(s, FIG + "cap10_infraestructura.png", X0, Y0, 16.3, 10.0,
+       "Figura 12. Infraestructura cloud desplegada del entorno de demostración", "Fuente: Informe Final.")
+texto(s, 18.4, Y0 + 0.6, 6.76, 9.4, [
+    ("•", "Proyecto de AWS en la región us-east-2."),
+    ("•", "Servidor EC2 con los contenedores web y backend; base de datos en Amazon RDS, privada y cifrada; imágenes cifradas en Amazon S3."),
+    ("•", "Respaldo diario de la base en S3, con restauración probada."),
+    ("•", "Chequeo de disponibilidad cada minuto con alarma por correo."),
+    ("•", "Modelo en un equipo con GPU, conectado por Tailscale."),
+], size=22)
+nota(s, "(40 s) El entorno de demostración está en AWS, en la región us-east-2. Un servidor EC2 ejecuta los contenedores; Caddy "
+     "termina el HTTPS. La base está en RDS, privada y cifrada, y las imágenes en S3, cifradas. Hay respaldo diario con "
+     "restauración probada y un chequeo de disponibilidad cada minuto. El modelo corre en un equipo con GPU conectado por Tailscale.")
+
+# ================================================================ 6. FACTIBILIDAD ECONÓMICA
+s = nueva("Factibilidad", "Factibilidad económica")
+texto(s, X0, Y0, 10.5, 0.6, [("h", "Costo del prototipo (8 meses)")], after=4)
+tabla(s, X0, Y0 + 0.75, [7.1, 3.4], [
+    ["Partida", "Monto (CLP)"],
+    ["Recursos humanos, licencias y operación", "30.353.000"],
+    ["Equipamiento", "4.866.710"],
+    ["Infraestructura cloud", "2.440.000"],
+    ["Contingencia (25%)", "9.414.928"],
+    ["Total", "47.074.638"],
+], size=19, alto=0.62, alinear={1: PP_ALIGN.RIGHT}, negrita_ultima=True)
+texto(s, X0, Y0 + 5.2, 10.5, 0.6, [("h", "Indicadores de la fase comercial")], after=4)
+tabla(s, X0, Y0 + 5.95, [7.1, 3.4], [
+    ["Indicador", "Resultado"],
+    ["VAN (tasa de descuento de 14%)", "$134.801.449"],
+    ["TIR", "45,0%"],
+    ["Período de recuperación", "2,84 años"],
+], size=19, alto=0.62, alinear={1: PP_ALIGN.RIGHT})
+cd = CategoryChartData()
+cd.categories = ["Año 0", "Año 1", "Año 2", "Año 3", "Año 4", "Año 5"]
+cd.add_series("Flujo neto (millones de pesos)", (-70.0, -36.0, 24.0, 97.8, 119.4, 156.3))
+texto(s, 13.0, Y0, 12.16, 0.6, [("h", "Flujo neto de la fase comercial (millones de pesos)")], after=4)
+ch = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(13.0), Inches(Y0 + 0.7), Inches(12.16), Inches(7.6), cd).chart
+ch.has_legend = False; ch.has_title = False
+from pptx.enum.chart import XL_TICK_LABEL_POSITION
+ch.category_axis.tick_label_position = XL_TICK_LABEL_POSITION.LOW
+pl = ch.plots[0]; pl.gap_width = 70; pl.has_data_labels = True
+dl = pl.data_labels; dl.number_format = '0.0'; dl.number_format_is_linked = False; dl.position = XL_LABEL_POSITION.OUTSIDE_END
+dl.font.size = Pt(16); dl.font.color.rgb = TXT
+ser = pl.series[0]; ser.invert_if_negative = False
+ser.format.fill.solid(); ser.format.fill.fore_color.rgb = RED
+for idx in (0, 1):
+    pt = ser.points[idx]; pt.format.fill.solid(); pt.format.fill.fore_color.rgb = RGBColor(0x8C, 0x8C, 0x8C)
+for idx, v in enumerate((-70.0, -36.0, 24.0, 97.8, 119.4, 156.3)):
+    tf_ = ser.points[idx].data_label.text_frame
+    tf_.text = ("−" if v < 0 else "") + ("%.1f" % abs(v)).replace(".", ",")
+    for r_ in tf_.paragraphs[0].runs:
+        r_.font.size = Pt(16); r_.font.color.rgb = TXT
+    ser.points[idx].data_label.position = XL_LABEL_POSITION.OUTSIDE_END
+ch.category_axis.tick_labels.font.size = Pt(16); ch.category_axis.tick_labels.font.color.rgb = TXT
+ch.value_axis.tick_labels.font.size = Pt(14); ch.value_axis.tick_labels.font.color.rgb = TXT
+ch.value_axis.has_major_gridlines = True
+ch.value_axis.major_gridlines.format.line.color.rgb = RGBColor(0xD9, 0xD9, 0xD9)
+texto(s, 13.0, Y0 + 8.4, 12.16, 0.9, ["El flujo acumulado se vuelve positivo en el año 3. Supuestos: inversión de $70.000.000 y "
+                                       "suscripción de $1.200.000 mensuales (Tabla 61)."], size=18)
+pie(s, "Fuente: Informe Final, Tablas 58, 62 y 63.")
+nota(s, "(45 s) El prototipo costó 47 millones en ocho meses, la mayor parte en recursos humanos. Para la fase comercial, con una "
+     "inversión de 70 millones y una suscripción de 1,2 millones mensuales, el VAN es de 134,8 millones a una tasa de 14 por ciento, "
+     "la TIR de 45 por ciento y la inversión se recupera en 2,84 años.")
+
+s = nueva("Factibilidad", "Demanda y sensibilidad")
+tabla(s, X0, Y0, [1.6, 2.2, 4.4, 3.4], [
+    ["Año", "Clientes", "Penetración del mercado disponible", "Ingresos (CLP)"],
+    ["1", "5", "4,1%", "72.000.000"], ["2", "10", "8,3%", "144.000.000"], ["3", "18", "14,9%", "259.200.000"],
+    ["4", "22", "18,2%", "316.800.000"], ["5", "26", "21,5%", "374.400.000"],
+], size=19, alto=0.7, alinear={0: PP_ALIGN.CENTER, 1: PP_ALIGN.CENTER, 2: PP_ALIGN.CENTER, 3: PP_ALIGN.RIGHT})
+texto(s, X0, Y0 + 4.6, 11.6, 4.0, [
+    "Mercado disponible: 121 instituciones privadas de atención cerrada (Clínicas de Chile A.G., 2025).",
+    "Segmentos: clínicas privadas medianas con imagenología propia, centros de diagnóstico mamario y centros oncológicos.",
+], size=20)
+tabla(s, 13.7, Y0, [6.0, 3.0, 2.46], [
+    ["Escenario", "VAN (CLP)", "TIR"],
+    ["Base", "134.801.449", "45,0%"],
+    ["Precio +20%", "242.627.165", "66,7%"],
+    ["Precio −20%", "26.375.349", "20,6%"],
+    ["Costos operacionales +20%", "65.418.521", "28,6%"],
+    ["Clientes −30%", "−24.256.743", "7,4%"],
+], size=19, alto=0.7, alinear={1: PP_ALIGN.RIGHT, 2: PP_ALIGN.CENTER})
+texto(s, 13.7, Y0 + 4.6, 11.46, 4.0, [
+    "La variable crítica es la demanda: con 30% menos clientes el VAN es negativo. El VAN se mantiene positivo mientras se capte "
+    "al menos el 75,2% de los clientes proyectados, condición que requiere validarse con un piloto.",
+], size=20)
+pie(s, "Fuente: Informe Final, Tablas 57 y 63.")
+nota(s, "(40 s) La proyección parte con 5 clientes y llega a 26 en el año cinco, un 21,5 por ciento del mercado disponible. La "
+     "sensibilidad muestra que la variable crítica es la demanda: con 30 por ciento menos clientes el VAN se vuelve negativo. Por eso "
+     "el piloto es la condición principal de viabilidad.")
+
+# ================================================================ 7. DEMOSTRACIÓN
+s = nueva("Demostración", "Demostración del software")
+tabla(s, X0, Y0, [1.6, 5.2, 11.0, 5.86], [
+    ["Paso", "Rol", "Acción en la plataforma", "Casos de uso"],
+    ["1", "Personal administrativo", "Ingresa, registra un paciente ficticio con su consentimiento, crea el caso y carga las mamografías", "CU01, CU04, CU05, CU06"],
+    ["2", "Sistema", "Analiza las imágenes, calcula el nivel de triage y ubica el caso en la cola priorizada", "CU07, CU08, CU09"],
+    ["3", "Médico", "Revisa el caso, valida el resultado automatizado, ajusta el nivel si corresponde, firma y descarga el reporte", "CU10, CU11, CU15, CU16, CU12"],
+    ["4", "Jefatura y finanzas", "Consulta el dashboard de indicadores y el comparador de médicos", "CU14, CU19"],
+], size=20, alto=1.25, alinear={0: PP_ALIGN.CENTER})
+texto(s, X0, Y0 + 6.7, W0, 2.0, [
+    "La demostración se realiza en https://demo.auroracare.cl con datos ficticios. Si el equipo con GPU no está disponible, la "
+    "plataforma usa el proveedor simulado y lo indica con la marca «IA SIMULADA». Si falla la conexión, se usan las pantallas "
+    "de las diapositivas siguientes (Figuras 17, 18, 21 y 24 del informe).",
+], size=21)
+nota(s, "(30 s más la demostración) Como personal administrativo registramos un paciente, creamos el caso y cargamos las "
+     "imágenes. La plataforma analiza y calcula el nivel, y el caso aparece en la cola. Como médico revisamos, validamos el "
+     "resultado, firmamos y descargamos el reporte. Terminamos con el dashboard y el comparador.")
+
+s = nueva("Demostración", "Pantallas del prototipo (1 de 2)")
+figura(s, FIG + "capturas_2.10.2/02_cola.png", X0, Y0, 11.5, 9.6,
+       "Figura 17. Cola de triage priorizada (vista del médico)", "Fuente: Informe Final. Datos ficticios.")
+figura(s, FIG + "capturas_2.10.2/03_caso.png", 13.66, Y0, 11.5, 9.6,
+       "Figura 18. Caso con el resultado del análisis automatizado", "Fuente: Informe Final. Datos ficticios; IA simulada.")
+nota(s, "(15 s) La cola ordena los casos por nivel, puntaje y espera. En el caso se ven las imágenes, el resultado del análisis "
+     "marcado como simulado y la validación médica.")
+
+s = nueva("Demostración", "Pantallas del prototipo (2 de 2)")
+figura(s, FIG + "capturas_2.10.2/06_dashboard.png", X0, Y0, 11.5, 9.6,
+       "Figura 21. Dashboard de indicadores", "Fuente: Informe Final. Datos ficticios.")
+figura(s, FIG + "capturas_2.11.0/09_comparador.png", 13.66, Y0, 11.5, 9.6,
+       "Figura 24. Comparador de médicos", "Fuente: Informe Final. Datos ficticios.")
+nota(s, "(15 s) El dashboard muestra los indicadores de gestión y el desempeño del modelo; el comparador de médicos es la vista "
+     "de la jefatura.")
+
+# ================================================================ CONCLUSIONES
+s = nueva("Cierre", "Conclusiones")
+texto(s, X0, Y0, W0, 9.6, [
+    "El objetivo general se cumplió en cuanto a desarrollo y evaluación técnica: el prototipo está implementado, desplegado en un "
+    "entorno de demostración y verificado con 340 pruebas automatizadas aprobadas. La evaluación clínica no forma parte de lo acreditado.",
+    ("•", "Arquitectura por capas como monolito modular, con el análisis automatizado desacoplado mediante una interfaz de proveedor."),
+    ("•", "Triage con reglas y puntaje ponderado de parámetros versionados, con sobrescritura profesional; sus parámetros requieren validación clínica."),
+    ("•", "Modelo con AUC de 0,838 y sensibilidad de 0,849 en conjuntos públicos, sin validación clínica formal."),
+    ("•", "La factibilidad económica es positiva en el escenario base, pero depende de una demanda aún no validada."),
+    ("•", "El acuerdo de servicio y el piloto no se concretaron por la ausencia de un compromiso formal de una institución de salud."),
+    ("h", "Recomendaciones principales"),
+    ("•", "Validación clínica formal del componente de análisis automatizado antes de usarlo con pacientes."),
+    ("•", "Desplegar la versión 2.12.0 y repetir la prueba de carga PC-01 en el entorno de demostración."),
+    ("•", "Formalizar un acuerdo con una institución de salud para un piloto con datos reales."),
+], size=22, after=8)
+nota(s, "(40 s) El objetivo general se cumplió en desarrollo y evaluación técnica, sin acreditar evaluación clínica. Las limitaciones "
+     "principales son la falta de validación clínica del modelo y de un piloto con una institución. Recomendamos validar el modelo, "
+     "repetir la prueba de carga con la versión 2.12.0 y formalizar un piloto.")
 
 # ================================================================ RESPALDO
-s = SL[16]
-set_text(sh(s, 2), "Diapositivas de respaldo"); set_text(sh(s, 3), "Para profundizar ante las preguntas de la comisión")
-notes(s, "Separador: lo que sigue se muestra solo si la comisión pregunta.")
+sep = nueva("Respaldo", "Diapositivas de respaldo")
+texto(sep, X0, 6.0, W0, 2.0, [
+    "Material de apoyo para las preguntas de la comisión: requerimientos, objetivos, metodología, KPI y SLA, plan de pruebas, "
+    "rendimiento, implementación y continuidad, componente de IA y síntesis de factibilidad.",
+], size=24)
+nota(sep, "Separador: lo siguiente se muestra solo si la comisión pregunta.")
 
-# ---- Requerimientos
-s = SL[17]
-set_text(sh(s, 2), "Respaldo"); set_text(sh(s, 3), "Levantamiento y análisis de requerimientos")
-set_text(sh(s, 4), "12"); set_text(sh(s, 5), "historias de usuario priorizadas con MoSCoW")
-set_text(sh(s, 6), "9"); set_text(sh(s, 7), "requerimientos funcionales")
-set_text(sh(s, 8), "5"); set_text(sh(s, 9), "requerimientos no funcionales")
-set_text(sh(s, 10), "3"); set_text(sh(s, 11), "instrumentos de levantamiento")
-set_text(sh(s, 14), ["INSTRUMENTOS", "Revisión bibliográfica y de soluciones existentes, reuniones del equipo y consultas informales con perfiles clínicos (no son validación formal)."])
-set_text(sh(s, 17), ["TRAZABILIDAD", "Cada requisito se vincula con historias, casos de uso y casos de prueba (ISO/IEC/IEEE 29148)."])
-set_text(sh(s, 19), ["RF05 · Triage", "Prioriza con criterios configurables"])
-set_text(sh(s, 20), ["RNF03 · Rendimiento", "p95 ≤ 3 s en registro y consulta"])
-set_text(sh(s, 21), ["RNF05 · Trazabilidad", "Bitácora de acciones sobre los casos"])
-notes(s, "Se usaron tres instrumentos: revisión bibliográfica y de soluciones existentes, reuniones del equipo y consultas informales con perfiles clínicos, que no constituyen una validación formal. Resultaron 12 historias de usuario priorizadas con MoSCoW, 9 requerimientos funcionales y 5 no funcionales, con criterios de aceptación y trazabilidad hasta los casos de prueba.")
+s = nueva("Respaldo", "Levantamiento y análisis de requerimientos")
+tabla(s, X0, Y0, [2.1, 21.56], [
+    ["ID", "Requerimiento funcional"],
+    ["RF01", "Autenticación de usuarios con roles diferenciados y control de acceso según el rol."],
+    ["RF02", "Registro y gestión de pacientes, antecedentes clínicos básicos y consentimiento informado."],
+    ["RF03", "Creación y gestión de casos clínicos asociados a un paciente y registro de su resultado."],
+    ["RF04", "Carga y consulta de exámenes e imágenes asociados a un caso."],
+    ["RF05", "Módulo de triage que prioriza los casos según criterios clínicos predefinidos y configurables."],
+    ["RF06", "Reportes clínicos en PDF con la conformidad del médico revisor."],
+    ["RF07", "Dashboard con métricas de atención para los perfiles autorizados."],
+    ["RF08", "Resultados del análisis automatizado a disposición del médico, identificando los simulados, y registro de su evaluación."],
+    ["RF09", "Registro y gestión de las solicitudes de los titulares de datos, con trazabilidad de su estado y plazo."],
+], size=19, alto=0.78, negrita_col0=True)
+pie(s, "Fuente: Informe Final, Tablas 1 y 4. 12 historias de usuario priorizadas con MoSCoW; 5 requerimientos no funcionales (Tabla 5), "
+       "entre ellos RNF03: percentil 95 ≤ 3 s.")
+nota(s, "Los requerimientos provienen de doce historias de usuario priorizadas con MoSCoW. Son nueve funcionales y cinco no funcionales, "
+     "con criterios de aceptación y trazabilidad hasta los casos de prueba.")
 
-# ---- Objetivos
-s = SL[18]
-set_text(sh(s, 2), "Respaldo"); set_text(sh(s, 3), "Objetivos del proyecto")
-set_text(sh(s, 4), "7 OBJETIVOS ESPECÍFICOS")
-objs = [("Arquitectura", "por capas, monolito modular: cumplido"), ("Acceso por rol", "JWT, 4 roles, bloqueo y límites: cumplido"),
-        ("Pacientes y casos", "registro, casos e imágenes cifradas: cumplido"), ("Triage", "reglas configurables y revisión médica: cumplido"),
-        ("Reportes", "PDF firmado e indicadores: cumplido"), ("Análisis con IA", "documentado y medido; sin validación clínica"),
-        ("Seguridad", "cifrado, bitácora y respaldos: cumplido")]
-for k, (lab, desc) in enumerate(objs):
-    base_id = 6 + 4 * k
-    set_text(sh(s, base_id), lab); set_text(sh(s, base_id + 1), str(k + 1)); set_text(sh(s, base_id + 2), desc)
-delete(s, *range(33, 44))
-move(s, 44, top=3.0, height=10.05); move(s, 45, top=3.25, height=9.6)
-set_text(sh(s, 45), ["OBJETIVO GENERAL",
-                     "Desarrollar y evaluar un prototipo funcional de una plataforma web que centralice la gestión inicial de pacientes y casos asociados a sospecha de cáncer de mama, incorpore mecanismos de triage para apoyar la priorización y entregue reportes e indicadores de gestión, con controles de acceso y protección de la información, sin sustituir la evaluación del personal médico.",
-                     "Al cierre: cumplido en desarrollo y evaluación técnica; la evaluación clínica queda fuera de lo acreditado."])
-for k, para in enumerate(sh(s, 45).text_frame.paragraphs):
-    for run in para.runs:
-        run.font.size = Pt(30 if k == 0 else 27)
-    para.space_after = Pt(14)
-notes(s, "El objetivo general se cumplió en desarrollo y evaluación técnica: el prototipo está implementado, desplegado y verificado con 340 pruebas. De los siete específicos, el del análisis con IA se cumplió en su alcance, documentar y evaluar técnicamente, sin atribuir validación clínica.")
+s = nueva("Respaldo", "Objetivos del proyecto")
+texto(s, X0, Y0, W0, 2.2, [
+    ("h", "Objetivo general"),
+    "Desarrollar y evaluar un prototipo funcional de una plataforma web que centralice la gestión inicial de pacientes y casos "
+    "asociados a sospecha de cáncer de mama, incorpore mecanismos de triage para apoyar la priorización y entregue reportes e "
+    "indicadores de gestión, considerando controles de acceso y protección de la información, sin sustituir la evaluación del personal médico.",
+], size=20, after=6)
+tabla(s, X0, Y0 + 3.3, [1.1, 14.0, 8.56], [
+    ["N.º", "Objetivo específico", "Resultado (cap. XVI)"],
+    ["1", "Arquitectura de software por capas", "Implementada como monolito modular"],
+    ["2", "Autenticación y autorización según roles", "Implementada y cubierta por pruebas"],
+    ["3", "Pacientes, casos clínicos, exámenes e imágenes", "Implementado y verificado"],
+    ["4", "Módulo de triage con revisión profesional", "Implementado; parámetros sin validación clínica"],
+    ["5", "Reportes e indicadores", "Implementado; sin medición en operación real"],
+    ["6", "Documentar y evaluar el análisis automatizado", "Documentado; sin validación clínica formal"],
+    ["7", "Seguridad, trazabilidad y respaldo", "Implementado; falta copia fuera de AWS"],
+], size=18, alto=0.68, alinear={0: PP_ALIGN.CENTER})
+nota(s, "El objetivo general se cumplió en desarrollo y evaluación técnica. De los siete específicos, el del análisis automatizado se "
+     "cumplió en su alcance: documentar y evaluar técnicamente, sin atribuir validación clínica.")
 
-# ---- Metodología (contenido de la U2, vigente)
-s = SL[19]
-set_text(sh(s, 2), "Respaldo")
-notes(s, "Comparamos Scrumban, Scrum y Kanban con cuatro criterios ponderados; Scrumban obtiene 4,55. A nivel de proyecto mantenemos línea base, hitos y control de cambios; a nivel de ejecución, sprints de dos semanas con un tablero Kanban y límites de trabajo en curso. Cascada se descartó porque supone requisitos estables, algo que no ocurre con un componente de IA.")
+s = nueva("Respaldo", "Justificación de la metodología")
+tabla(s, X0, Y0, [9.0, 2.2, 2.2, 2.2], [
+    ["Criterio (peso)", "Scrumban", "Scrum", "Kanban"],
+    ["Ajuste a hitos académicos fijos (30%)", "5", "4", "2"],
+    ["Flexibilidad ante cambios (25%)", "5", "4", "5"],
+    ["Documentación formal por entrega (20%)", "4", "3", "2"],
+    ["Manejo de la incertidumbre de la IA y la infraestructura (25%)", "4", "4", "5"],
+    ["Total ponderado", "4,55", "3,80", "3,50"],
+], size=19, alto=0.8, alinear={1: PP_ALIGN.CENTER, 2: PP_ALIGN.CENTER, 3: PP_ALIGN.CENTER}, negrita_ultima=True)
+texto(s, 17.6, Y0, 7.56, 9.0, [
+    "Se adoptó Scrumban: planificación por hitos a nivel de proyecto, con línea base y control de cambios, y ejecución en sprints "
+    "con un tablero Kanban y límites de trabajo en curso.",
+    "El desarrollo se cerró dentro del plazo académico, con un desfase de 11 días en el Sprint 7.",
+], size=20)
+pie(s, "Fuente: Informe Final, Tablas 7 a 10 y capítulo XVI.")
+nota(s, "Comparamos Scrumban, Scrum y Kanban con cuatro criterios ponderados; Scrumban obtuvo 4,55. Permite cumplir hitos fijos y "
+     "absorber la incertidumbre del componente de IA.")
 
-# ---- KPI
-s = SL[20]
-set_text(sh(s, 2), "Respaldo")
-set_text(sh(s, 18), ["Desempeño de la IA *", "exactitud ≥ 0,85 (≥ 30 imágenes)"])
-set_text(sh(s, 38), "* K4 requiere un piloto; K5 se mide con la validación médica por imagen")
-notes(s, "Once indicadores SMART. La plataforma calcula K1, K2, K5, K6 y K11; K3 se mide con el chequeo de disponibilidad desde el 24-11. K5 se define como la exactitud del modelo frente a la validación médica, con meta de 0,85 y al menos 30 imágenes evaluables. Sin piloto no hay medición clínica real de K4 ni de K7.")
+s = nueva("Respaldo", "Indicadores clave (KPI)")
+tabla(s, X0, Y0, [1.3, 6.4, 5.6, 10.36], [
+    ["ID", "Indicador", "Meta", "Estado de medición"],
+    ["K1", "Tiempo de triage", "≤ 5 min", "Sin medición real (solo datos de demostración)"],
+    ["K2", "Tiempo de respuesta (p95)", "≤ 3 s", "En AWS: 2.308 ms con 25 usuarios y 14.979 ms con 100"],
+    ["K3", "Disponibilidad", "≥ 99% mensual", "Medición iniciada el 24-11-2026"],
+    ["K4", "Reducción del tiempo de priorización", "≥ 50% a 6 meses", "Sin medición (requiere piloto)"],
+    ["K5", "Desempeño del modelo de IA", "≥ 0,85 con ≥ 30 imágenes", "Calculado por versión con la validación médica"],
+    ["K6", "Tasa de sobrescritura médica", "≤ 20% mensual", "Sin medición real"],
+    ["K7", "Satisfacción usuaria", "≥ 85", "Sin medición (prueba beta no ejecutada)"],
+    ["K8", "Cumplimiento normativo", "100% antes de un piloto", "Autoevaluación documentada"],
+    ["K9", "Restablecimiento de incidentes críticos", "≤ 4 h", "Sin medición"],
+    ["K10", "Cumplimiento del cronograma", "100%", "Ver capítulo XV"],
+    ["K11", "Reportes con firma médica", "100%", "Cumplido por diseño; verificado en pruebas"],
+], size=17, alto=0.72, negrita_col0=True)
+pie(s, "Fuente: Informe Final, Tabla 38.")
+nota(s, "Once indicadores SMART. Sin operación con una institución, ninguno tiene medición en condiciones reales; los valores del "
+     "dashboard de la demostración se calculan sobre datos ficticios.")
 
-# ---- SLA
-s = SL[21]
-set_text(sh(s, 2), "Respaldo")
-set_text(sh(s, 6), ["Institución", "De referencia, sin acuerdo formal"])
-set_text(sh(s, 9), ["Vigencia", "Propuesta para un piloto"])
-set_text(sh(s, 22), "Propuesta de diseño, no contractual: la firma con la institución, prevista para el 31-10, no se concretó.")
-notes(s, "Tres acuerdos de nivel de servicio propuestos: gestión de casos y triage con criticidad alta, y reportes y métricas con criticidad media, todos con 99% de disponibilidad mensual. Son metas de diseño: no hay un acuerdo firmado con una institución.")
+s = nueva("Respaldo", "Niveles de servicio (SLA) propuestos")
+tabla(s, X0, Y0, [6.2, 2.4, 4.5, 7.4, 3.16], [
+    ["Servicio", "Criticidad", "Disponibilidad", "Desempeño", "RTO / RPO"],
+    ["SLA-01 Gestión de casos clínicos", "Alta", "≥ 99% mensual", "p95 ≤ 3 s; 50 usuarios concurrentes", "4 h / 24 h"],
+    ["SLA-02 Triage y cola priorizada", "Alta", "≥ 99% mensual", "Triage ≤ 5 min; notificación ≤ 1 min; cola ≤ 3 s", "4 h / 24 h"],
+    ["SLA-03 Reportes y métricas", "Media", "≥ 99% mensual", "Reporte ≤ 10 s; dashboard ≤ 3 s", "24 h / 24 h"],
+], size=19, alto=1.05, negrita_col0=True, alinear={1: PP_ALIGN.CENTER, 4: PP_ALIGN.CENTER})
+texto(s, X0, Y0 + 4.8, W0, 3.0, [
+    ("•", "Servicio 24 horas, 7 días; soporte de lunes a viernes, de 08:00 a 20:00 horas."),
+    ("•", "Mantenimiento programado los domingos de 02:00 a 05:00 horas, con aviso de 72 horas."),
+    ("•", "Propuesta para un eventual piloto: la institución usuaria se definirá mediante un acuerdo formal."),
+], size=20)
+pie(s, "Fuente: Informe Final, Tablas 40 y 41.")
+nota(s, "Son metas de diseño para un piloto. No existe un acuerdo firmado con una institución.")
 
-# ---- Plan de pruebas
-s = SL[22]
-set_text(sh(s, 2), "Respaldo"); set_text(sh(s, 3), "Plan de pruebas y calidad")
-set_text(sh(s, 4), "31 CASOS DE PRUEBA EN 7 TIPOS")
-for desc, num, n, t in [(8, 7, "4", "pytest: reglas, umbrales y pesos"), (12, 11, "12", "casos, IA, comparador y consultas"),
-                        (16, 15, "9", "tokens, roles, firma y OWASP ZAP"), (20, 19, "1", "contenedores en GitHub Actions"),
-                        (24, 23, "1", "de paciente a reporte firmado"), (28, 27, "2", "PC-01 ejecutada; PC-02 pendiente"),
-                        (32, 31, "2", "revisión con 2 médicos y 1 enfermera")]:
-    set_text(sh(s, num), n); set_text(sh(s, desc), t)
-set_text(sh(s, 33), "340/340"); set_text(sh(s, 34), "pruebas automatizadas aprobadas")
-set_text(sh(s, 35), "97%"); set_text(sh(s, 36), "cobertura de código (mínimo 70%)")
-set_text(sh(s, 37), "0"); set_text(sh(s, 38), "riesgos altos en el escaneo OWASP ZAP")
-set_text(sh(s, 39), "100%"); set_text(sh(s, 40), "restauración de un respaldo verificada")
-set_text(sh(s, 43), "Prueba de estrés, escaneo activo autenticado y validación clínica del modelo")
-set_text(sh(s, 45), ["NORMAS APLICADAS", "ISO/IEC 25010 y 29119, OWASP Top 10, Ley 21.719 por diseño y datos solo ficticios"])
-notes(s, "El plan tiene 31 casos en siete tipos, trazados a los requisitos. Las 340 pruebas automatizadas se aprobaron con 97% de cobertura; el escaneo OWASP ZAP no encontró riesgos altos y se verificó la restauración de un respaldo. Pendientes: prueba de estrés, escaneo activo autenticado y validación clínica del modelo.")
+s = nueva("Respaldo", "Plan de pruebas y resultados")
+tabla(s, X0, Y0, [9.0, 9.2, 5.46], [
+    ["Indicador", "Resultado al 25-11-2026", "Criterio de salida"],
+    ["Pruebas automatizadas del backend", "340 de 340 aprobadas (100%)", "≥ 95% aprobadas"],
+    ["Cobertura de código (app/)", "97%", "—"],
+    ["Cobertura de la capa de servicios", "94,5%", "≥ 70%"],
+    ["Análisis estático (ruff, ESLint, TypeScript)", "0 hallazgos", "0 errores"],
+    ["Migraciones de base de datos", "Reversibles, probadas", "Todas reversibles"],
+    ["Escaneo de seguridad OWASP ZAP (pasivo)", "0 altas; 1 media y 3 bajas", "Sin riesgo alto"],
+    ["Carga PC-01 (100 usuarios)", "No cumple en AWS (p95 14.979 ms)", "p95 ≤ 3 s"],
+    ["Pruebas alfa y beta", "Revisión con 2 médicos y 1 enfermera, sin encuesta", "Satisfacción ≥ 85"],
+], size=19, alto=0.82, negrita_col0=True)
+pie(s, "Fuente: Informe Final, Tablas 42 a 44. Solo datos ficticios en todos los ambientes.")
+nota(s, "Las 340 pruebas automatizadas se aprobaron con 97% de cobertura. El escaneo pasivo no encontró riesgos altos. La prueba de "
+     "carga con 100 usuarios no cumple la meta en el entorno de demostración.")
 
-# ---- Rendimiento
-s = SL[23]
-set_text(sh(s, 2), "Respaldo"); set_text(sh(s, 3), "Rendimiento bajo carga")
-set_text(sh(s, 4), "4×"); set_text(sh(s, 5), "capacidad por proceso tras optimizar consultas")
-set_text(sh(s, 6), "2,53 s"); set_text(sh(s, 7), "p95 con 100 usuarios en local (meta ≤ 3 s)")
-set_text(sh(s, 8), "14,98 s"); set_text(sh(s, 9), "p95 con 100 usuarios en AWS, versión 2.10.2")
-set_text(sh(s, 10), "SOLICITUDES POR SEGUNDO, UN PROCESO")
-delete(s, 11, 12, 13, 14, 19, 20, 27, 28, 29)
-base_y, maxh, maxv = 9.27, 4.9, 94.6
-for k, (bar, lab, cat, v, vt, ct) in enumerate([(15, 16, 24, 20.0, "≈ 20", "AWS 2.10.2"), (17, 18, 25, 23.4, "23,4", "Local 2.11.0"), (21, 22, 26, 94.6, "94,6", "Local 2.12.0")]):
-    c = 10.9 + 3.0 * k; h = maxh * v / maxv
-    move(s, bar, left=c - 0.8, top=base_y - h, width=1.6, height=h)
-    move(s, lab, left=c - 0.9, top=base_y - h - 0.6, width=1.8); set_text(sh(s, lab), vt)
-    move(s, cat, left=c - 1.4, top=base_y + 0.1, width=2.8); set_text(sh(s, cat), ct)
-move(s, 23, left=9.4, width=9.4); move(s, 30, top=10.2)
-set_text(sh(s, 30), "AWS: demostración, 24-11. Local: un núcleo, mismos datos, 25-11.")
-set_text(sh(s, 32), "DEFECTOS CORREGIDOS")
-set_text(sh(s, 33), ["2.10.1", "Bloqueo del pool de conexiones"])
-set_text(sh(s, 34), ["2.10.2", "Cola de solicitudes por proceso"])
-set_text(sh(s, 35), ["2.12.0", "Listas sin consultas por fila"])
-set_text(sh(s, 36), ["Lista de casos", "De 63 a 6 consultas"])
-set_text(sh(s, 38), "Errores"); set_text(sh(s, 39), "0")
-set_text(sh(s, 41), ["PRÓXIMO PASO", "Desplegar la 2.12.0 y repetir PC-01 en AWS: ahí se decide si se cumple la meta de 3 s."])
-notes(s, "La prueba de carga detectó dos bloqueos, corregidos en la 2.10.1 y la 2.10.2. En AWS, con un proceso, la meta de 3 s se cumple hasta 25 usuarios; con 100, el p95 fue de 15 s sin errores. La 2.12.0 cuadruplicó la capacidad de un proceso en local; falta repetir la prueba en AWS.")
+s = nueva("Respaldo", "Rendimiento bajo carga")
+tabla(s, X0, Y0, [3.4, 2.6, 3.4, 3.0, 3.0], [
+    ["Usuarios", "Errores", "Solicitudes/s", "p50 (ms)", "p95 (ms)"],
+    ["10", "0", "20,7", "451", "923"], ["25", "0", "20,7", "1.123", "2.308"],
+    ["50", "0", "19,4", "2.125", "6.132"], ["100", "0", "16,5", "4.455", "14.979"],
+], size=19, alto=0.72, alinear={i: PP_ALIGN.CENTER for i in range(5)})
+texto(s, X0, Y0 - 0.0 + 3.8, 15.4, 0.6, ["Entorno de demostración en AWS, versión 2.10.2 (Tabla 47)."], size=18)
+tabla(s, X0, Y0 + 5.0, [2.6, 2.6, 3.4, 3.4, 3.4], [
+    ["Versión", "Usuarios", "Solicitudes/s", "p50 (ms)", "p95 (ms)"],
+    ["2.11.0", "50", "23,4", "1.075", "7.050"], ["2.12.0", "50", "94,6", "390", "1.142"], ["2.12.0", "100", "99,0", "695", "2.532"],
+], size=19, alto=0.72, alinear={i: PP_ALIGN.CENTER for i in range(5)})
+texto(s, X0, Y0 + 8.0, 15.4, 0.6, ["Entorno local, antes y después de la optimización de consultas (Tabla 48)."], size=18)
+texto(s, 18.2, Y0, 6.96, 9.0, [
+    "Con 100 usuarios, el entorno de demostración responde sin errores, pero con un percentil 95 de 15 s; la meta de 3 s se "
+    "cumple hasta 25 usuarios.",
+    "La versión 2.12.0 cuadruplicó la capacidad de un proceso en la medición local. Falta desplegarla y repetir PC-01 en AWS.",
+], size=20)
+nota(s, "La prueba de carga detectó dos bloqueos, corregidos en las versiones 2.10.1 y 2.10.2. En AWS la meta se cumple hasta 25 "
+     "usuarios. La 2.12.0 cuadruplicó la capacidad en local; falta medirla en AWS.")
 
-# ---- Implementación y puesta en marcha
-s = SL[24]
-set_text(sh(s, 2), "Respaldo"); set_text(sh(s, 3), "Plan de implementación y puesta en marcha")
-set_text(sh(s, 4), "99%"); set_text(sh(s, 5), "meta mensual: como máximo 7,3 h sin servicio no programado")
-set_text(sh(s, 6), "1 min"); set_text(sh(s, 7), "chequeo de /health con alarma por correo")
-set_text(sh(s, 8), "≈ 3 s"); set_text(sh(s, 9), "restauración completa de un respaldo, ya probada")
-set_text(sh(s, 12), ["DNS Y HTTPS", "Route 53 y Caddy con certificado Let's Encrypt"])
-set_text(sh(s, 15), ["APLICACIÓN", "Contenedores Docker; despliegue por Session Manager, sin puerto 22"])
-set_text(sh(s, 18), ["BASE DE DATOS", "RDS privada y cifrada; volcado diario a S3"])
-set_text(sh(s, 21), ["IMÁGENES", "S3 con cifrado en la aplicación y SSE-KMS"])
-set_text(sh(s, 24), ["ALARMAS", "/health sin respuesta o EC2 caída: aviso por correo (SNS)"])
-set_text(sh(s, 27), ["PUESTA EN MARCHA", "2.11.0 desplegada el 25-11, con respaldo previo de la base"])
-set_text(sh(s, 28), "Para un piloto faltan el acuerdo con la institución, la capacitación de usuarios y un monitor externo a AWS.")
-notes(s, "La meta de disponibilidad es 99% mensual. Hoy hay un chequeo de /health cada minuto con alarmas por correo, respaldo diario de la base a S3 y una restauración probada que tardó unos 3 segundos. Cada versión se despliega por Session Manager con un respaldo previo. Para un piloto faltan el acuerdo con la institución, la capacitación de usuarios y un monitor externo.")
+s = nueva("Respaldo", "Implementación y continuidad")
+tabla(s, X0, Y0, [4.4, 9.0, 10.26], [
+    ["Elemento", "Medida planificada (Unidad 2)", "Estado en el entorno de demostración"],
+    ["Aplicación", "Reinicio automático de contenedores", "Reinicio automático configurado en Docker Compose"],
+    ["Base de datos", "RDS con respaldos automáticos; Multi-AZ en fase productiva", "RDS de instancia única; respaldo de 1 día y volcado diario a S3 (35 días)"],
+    ["Imágenes", "S3 con versionado", "Bucket privado con versionado y cifrado"],
+    ["Monitoreo", "Alarmas de CloudWatch", "Chequeo de /health cada minuto con alarmas por correo"],
+    ["Capacidad", "Prueba con 100 usuarios concurrentes", "p95 de 14,98 s y 0 errores; la meta se cumple hasta 25 usuarios"],
+    ["Análisis automatizado", "Contenedor de inferencia en la nube", "Equipo con GPU; ante indisponibilidad, proveedor simulado identificado"],
+    ["Software", "Pruebas automatizadas en cada cambio", "Integración continua activa en la rama principal"],
+], size=18, alto=0.92, negrita_col0=True)
+tabla(s, X0, Y0 + 7.75, [4.4, 9.0, 5.0, 5.26], [
+    ["Prioridad", "Definición", "Respuesta", "Restablecimiento"],
+    ["P1 – Crítica", "Servicio caído o exposición de datos personales", "≤ 1 h", "≤ 4 h"],
+], size=17, alto=0.6, negrita_col0=True)
+pie(s, "Fuente: Informe Final, Tablas 52 y 56. Restauración de un respaldo probada el 24-11-2026.")
+nota(s, "La meta de disponibilidad es 99% mensual. Hay reinicio automático, respaldo diario con restauración probada y chequeo de "
+     "disponibilidad cada minuto. Para un piloto faltan Multi-AZ, una copia fuera de AWS y un monitor externo.")
 
-# ---- Mantención (contenido de la U2, vigente)
-s = SL[25]
-set_text(sh(s, 2), "Respaldo")
-notes(s, "La mantención controla siete elementos de configuración con versiones semánticas, gestiona los cambios con solicitudes en ocho pasos y clasifica los incidentes en cuatro prioridades, con restablecimiento de los críticos en 4 horas. Todo cambio del triage requiere el visto bueno de un médico.")
+s = nueva("Respaldo", "Componente de análisis automatizado")
+figura(s, FIG + "it15_cnn.png", X0, Y0, 11.0, 10.0,
+       "Figura 14. Componente de análisis automatizado de imágenes", "Fuente: Informe Final.")
+tabla(s, 13.2, Y0, [6.4, 5.56], [
+    ["Métrica (división por paciente)", "Valor"],
+    ["AUC de la CNN", "0,838"],
+    ["Sensibilidad (umbral 0,35)", "0,849"],
+    ["Especificidad (umbral 0,35)", "0,641"],
+    ["mAP50 de YOLO para masas", "0,538"],
+], size=19, alto=0.72, alinear={1: PP_ALIGN.CENTER})
+texto(s, 13.2, Y0 + 4.0, 11.96, 6.0, [
+    ("h", "Limitaciones declaradas"),
+    ("•", "Conjuntos públicos (CBIS-DDSM y CMMD) sin mamografías sanas."),
+    ("•", "Sin validación externa ni clínica con población chilena."),
+    ("•", "Umbral fijo en el código; su validación médica está pendiente."),
+    ("•", "Las métricas corresponden a un prototipo y no son evidencia de desempeño clínico."),
+], size=20)
+nota(s, "El componente tiene dos etapas: una CNN ResNet18 que estima la probabilidad de malignidad y YOLO11s que localiza masas. "
+     "Con división por paciente, el AUC es 0,838. No tiene validación clínica.")
 
-# ---- Arquitectura por capas
-s = SL[8]
-set_text(sh(s, 2), "Arquitectura"); set_text(sh(s, 3), "Arquitectura de la solución")
-put_image(s, 5, FIG + "cap10_arquitectura.png")
-set_text(sh(s, 6), "Capas: usuarios · presentación · lógica · análisis · datos, con operación y seguridad transversales")
-set_text(sh(s, 8), ["MONOLITO MODULAR POR CAPAS", "Una API FastAPI con módulos separados; solo la lógica accede a los datos"])
-set_text(sh(s, 10), ["LAS HERRAMIENTAS SE COMPLEMENTAN", "React, Caddy, FastAPI, PostgreSQL y S3, con integración continua"])
-set_text(sh(s, 12), ["IA DESACOPLADA", "PC con GPU, respaldo en AWS (planificado) y, al final, IA simulada marcada"])
-notes(s, "(40 s) Arquitectura por capas implementada como monolito modular. El análisis automatizado está detrás de una interfaz de proveedor: equipo con GPU, respaldo en AWS y, si nada responde, IA simulada marcada.")
+s = nueva("Respaldo", "Síntesis de factibilidad")
+tabla(s, X0, Y0, [3.2, 11.0, 3.8, 5.66], [
+    ["Dimensión", "Fundamento", "Resultado", "Condición"],
+    ["Técnica", "Stack abierto y maduro; prototipo desplegado; 340 pruebas con 97% de cobertura", "Factible con condiciones", "Meta de rendimiento en AWS e inferencia fuera del equipo personal"],
+    ["Operativa", "Flujo en navegador con los roles existentes; sin HIS, RIS ni PACS", "Factible con condiciones", "Doble registro; capacitación no ejecutada"],
+    ["Económica", "VAN de $134.801.449, TIR de 45,0% y recuperación en 2,84 años", "Factible en el escenario base", "Captar al menos el 75,2% de los clientes proyectados"],
+    ["Legal", "Consentimiento versionado, derechos de titulares, bitácora y cifrado", "Factible para la demostración", "Acuerdo de tratamiento de datos y calificación como dispositivo médico"],
+    ["Ambiental", "Sin servidores propios; instancias de bajo tamaño", "Impacto bajo", "Huella no medida"],
+], size=18, alto=1.35, negrita_col0=True)
+pie(s, "Fuente: Informe Final, Tabla 64.")
+nota(s, "Las cinco dimensiones son factibles para la demostración; para operar con pacientes faltan la validación de la demanda, el "
+     "marco regulatorio y la validación clínica.")
 
-# ---- Componente de IA
-s = SL[26]
-set_text(sh(s, 2), "Respaldo"); set_text(sh(s, 3), "Componente de IA")
-set_text(sh(s, 4), "0,838"); set_text(sh(s, 5), "AUC con división por paciente")
-set_text(sh(s, 6), "0,849"); set_text(sh(s, 7), "sensibilidad con umbral 0,35")
-set_text(sh(s, 8), "2 etapas"); set_text(sh(s, 9), "CNN ResNet18 clasifica; YOLO11s marca masas")
-set_text(sh(s, 10), "672×1024"); set_text(sh(s, 11), "píxeles de entrada del modelo reentrenado")
-set_text(sh(s, 14), ["PROTOTIPO, NO DIAGNÓSTICO", "Sin validación clínica: el médico valida cada resultado y la plataforma lo mide por versión (K5)."])
-set_text(sh(s, 17), ["SIEMPRE HAY RESULTADO", "Si el PC con GPU no responde, usa el respaldo en AWS y luego la IA simulada, marcada como tal."])
-set_text(sh(s, 19), ["Datos públicos", "CBIS-DDSM y CMMD"])
-set_text(sh(s, 20), ["Especificidad", "0,641 con el mismo umbral"])
-set_text(sh(s, 21), ["Uso real", "Requiere validación y licencia de YOLO"])
-notes(s, "CNN ResNet18 más YOLO11s. Reentrenado con división por paciente: AUC 0,838, sensibilidad 0,849 y especificidad 0,641 con umbral 0,35, en conjuntos públicos. Sin validación clínica.")
-
-# ---- Factibilidad en cinco dimensiones
-s = SL[27]
-set_text(sh(s, 2), "Respaldo"); set_text(sh(s, 3), "Factibilidad en cinco dimensiones")
-set_text(sh(s, 6), "TÉCNICA Y OPERATIVA")
-set_text(sh(s, 7), ["Stack abierto, desplegado y con 340 pruebas", "Flujo en navegador con los roles existentes", "Condición: meta de rendimiento en AWS e inferencia fuera del PC"])
-set_text(sh(s, 10), "ECONÓMICA")
-set_text(sh(s, 11), ["VAN de $134,8 millones a una tasa de 14%", "TIR de 45,0% y recuperación en 2,84 años", "Condición: captar al menos 75,2% de los clientes proyectados"])
-set_text(sh(s, 14), "LEGAL Y AMBIENTAL")
-set_text(sh(s, 15), ["Consentimiento versionado, derechos de titulares y bitácora (Ley 21.719)", "Antes de usar datos reales: acuerdo de tratamiento y calificación como dispositivo médico", "Sin servidores propios ni compra de hardware"])
-set_text(sh(s, 16), "Factible para la demostración; para operar con pacientes falta validar la demanda y el marco regulatorio.")
-notes(s, "Técnica y operativa, económica, legal y ambiental: factible para la demostración, con condiciones para operar con pacientes.")
-
-
-# ================================================================ NUEVAS (más de una diapositiva por tema)
-import copy as _copy
-
-
-def _fill_tc(tc, text, bold=None):
-    txb = tc.find(qn("a:txBody")); ps = txb.findall(qn("a:p"))
-    for extra in ps[1:]:
-        txb.remove(extra)
-    p = ps[0]; runs = p.findall(qn("a:r"))
-    rpr = _copy.deepcopy(runs[0].find(qn("a:rPr"))) if runs and runs[0].find(qn("a:rPr")) is not None else None
-    for r in runs:
-        p.remove(r)
-    r = p.makeelement(qn("a:r"), {})
-    if rpr is not None:
-        if bold is not None:
-            rpr.set("b", "1" if bold else "0")
-        r.append(rpr)
-    t = r.makeelement(qn("a:t"), {}); t.text = text; r.append(t)
-    end = p.find(qn("a:endParaRPr"))
-    (end.addprevious(r) if end is not None else p.append(r))
-
-
-def reshape_table(shape, data, widths_in, x=None, y=None, size=None, first_col_bold=False, row_h=0.5):
-    """Rehace la tabla de la plantilla con `data` (fila 0 = encabezado), conservando el estilo de sus celdas."""
-    tbl = shape._element.find(".//" + qn("a:tbl"))
-    grid = tbl.find(qn("a:tblGrid")); trs = tbl.findall(qn("a:tr"))
-    head, body = trs[0], trs[1]
-    for tr in trs:
-        tbl.remove(tr)
-    for g in grid.findall(qn("a:gridCol")):
-        grid.remove(g)
-    for w in widths_in:
-        g = grid.makeelement(qn("a:gridCol"), {"w": str(int(Inches(w)))}); grid.append(g)
-    n = len(widths_in)
-    for i, row in enumerate(data):
-        tr = _copy.deepcopy(head if i == 0 else body)
-        tcs = tr.findall(qn("a:tc"))
-        while len(tcs) < n:
-            c = _copy.deepcopy(tcs[-1]); tcs[-1].addnext(c); tcs = tr.findall(qn("a:tc"))
-        for extra in tcs[n:]:
-            tr.remove(extra)
-        tcs = tr.findall(qn("a:tc"))
-        for j, (tc, val) in enumerate(zip(tcs, row)):
-            _fill_tc(tc, val, bold=(True if (i == 0 or (first_col_bold and j == 0)) else (False if i else None)))
-            if size:
-                for rp in tc.iter(qn("a:rPr")):
-                    rp.set("sz", str(size * 100))
-        tr.set("h", str(int(Inches(row_h))))
-        tbl.append(tr)
-    shape.width = Inches(sum(widths_in))
-    if x is not None: shape.left = Inches(x)
-    if y is not None: shape.top = Inches(y)
-
-
-# ---- 2. Diferenciación frente a soluciones existentes (Tabla 6 del informe)
-s = SL[2]
-set_text(sh(s, 2), "Problema"); set_text(sh(s, 3), "Soluciones existentes y diferenciación")
-delete(s, *range(4, 26))
-reshape_table(sh(s, 26), [
-    ["Dimensión", "IA comercial (Transpara, Lunit, ProFound)", "Proyecto Aurora"],
-    ["Objeto principal", "Analizar la imagen: hallazgos y puntaje por examen", "Gestionar el caso: paciente, consentimiento, exámenes, triage, revisión y reporte"],
-    ["Priorización", "Puntaje de la imagen", "Reglas clínicas configurables; el modelo es un insumo más"],
-    ["Integración", "PACS, estaciones de lectura y DICOM", "Solo navegador; no requiere HIS, RIS ni PACS"],
-    ["Condición regulatoria", "Autorización FDA 510(k) y marcado CE", "Prototipo sin autorización ni validación clínica"],
-    ["Trazabilidad", "Según el producto y la integración", "Consentimiento versionado, derechos de titulares y bitácora"],
-    ["Costo", "Licencia comercial", "Código abierto; suscripción de $1.200.000 al mes"]],
-    [4.6, 8.9, 10.16], x=1.5, y=2.9, size=25, first_col_bold=True, row_h=1.0)
-set_text(sh(s, 29), ["LA INNOVACIÓN ESTÁ EN EL FLUJO", "No en el algoritmo: Aurora integra el caso completo y deja la decisión en manos del médico."])
-move(s, 27, left=1.5, top=10.6, width=23.66, height=1.9); move(s, 28, left=1.8, top=11.05)
-move(s, 29, left=3.05, top=10.85, width=21.8, height=1.5)
-notes(s, "(40 s) Ya existen productos de IA autorizados para mamografía, como Transpara, Lunit o ProFound. Analizan la imagen, necesitan PACS y DICOM y se venden con licencia comercial. Aurora no compite en el algoritmo: gestiona el caso completo, prioriza con reglas clínicas configurables y funciona solo con un navegador. A diferencia de esos productos, es un prototipo sin autorización sanitaria.")
-
-# ---- 7. Casos de uso principales: tabla legible
-s = SL[7]
-set_text(sh(s, 2), "Casos de uso"); set_text(sh(s, 3), "Casos de uso y requerimientos")
-delete(s, *range(4, 26))
-reshape_table(sh(s, 26), [
-    ["Caso de uso", "Qué hace", "Actor", "Requerimiento"],
-    ["CU04 Registrar paciente", "Datos, antecedentes y consentimiento versionado", "Administrativo, médico", "RF02"],
-    ["CU05–CU06 Caso y exámenes", "Crea el caso y carga las mamografías cifradas", "Administrativo, médico", "RF03, RF04"],
-    ["CU07 Analizar imagen", "Resultado del modelo, marcado como prototipo", "Servicio de IA", "RF08"],
-    ["CU08–CU10 Triage", "Calcula el nivel; el médico puede ajustarlo con motivo", "Sistema, médico", "RF05"],
-    ["CU11 y CU15 Revisión", "Revisa el caso y valida el resultado de la IA", "Médico", "RF03, RF08"],
-    ["CU12 y CU16 Reporte", "Emite el PDF con la firma del médico", "Médico", "RF06"],
-    ["CU14 y CU19 Indicadores", "Dashboard y comparador de médicos", "Médico, jefatura", "RF07"],
-    ["CU18 Titulares de datos", "Acceso, rectificación, bloqueo y exportación", "Administrativo, médico", "RF09"]],
-    [6.6, 9.4, 4.9, 2.76], x=1.5, y=2.9, size=23, first_col_bold=True, row_h=0.95)
-delete(s, 27, 28)
-set_text(sh(s, 29), "Cada caso de uso tiene casos de prueba y trazabilidad hasta su requerimiento (matriz del capítulo XII).")
-move(s, 29, left=1.5, top=12.0, width=23.66, height=0.8)
-notes(s, "(40 s) Estos son los casos de uso principales y el requerimiento que cumple cada uno: registrar al paciente con consentimiento, crear el caso y cargar exámenes, analizar la imagen, calcular el triage, revisar y validar, firmar el reporte, consultar indicadores y gestionar los derechos de los titulares. Cada uno tiene pruebas trazadas a su requerimiento.")
-
-# ---- 11. Mercado, demanda y sensibilidad
-s = SL[11]
-set_text(sh(s, 2), "Factibilidad"); set_text(sh(s, 3), "Mercado, demanda y sensibilidad")
-set_text(sh(s, 8), "Cada caso supone al menos una mamografía diagnóstica, además de las de tamizaje.")
-set_text(sh(s, 9), "Fuente: GLOBOCAN 2024 (IARC, 2026)")
-set_text(sh(s, 27), "Penetración del mercado disponible (121 instituciones): de 4,1% en el año 1 a 21,5% en el año 5")
-notes(s, "(40 s) El mercado: en Chile hay más de cinco mil casos nuevos al año y 121 instituciones privadas como mercado disponible. La proyección parte con 5 clientes y llega a 26 en el año 5, una penetración de 21,5%. La sensibilidad muestra que la variable crítica es la demanda: con 30% menos clientes el VAN se vuelve negativo; se mantiene positivo mientras se capte al menos el 75,2% de los clientes proyectados.")
+# ================================================================ ORDEN: portada, principales, cierre, respaldo
+ids = list(lst)
+por = [e for e in ids if prs.part.related_part(e.get(qn("r:id"))) is PORTADA.part]
+cie = [e for e in ids if prs.part.related_part(e.get(qn("r:id"))) is CIERRE.part]
+resto = [e for e in ids if e not in por + cie]
+idx_sep = next(i for i, e in enumerate(resto) if prs.part.related_part(e.get(qn("r:id"))) is sep.part)
+for e in ids:
+    lst.remove(e)
+for e in por + resto[:idx_sep] + cie + resto[idx_sep:]:
+    lst.append(e)
+nota(CIERRE, "(5 s) Gracias. Quedamos atentos a sus preguntas.")
 
 prs.save("Presentacion_Aurora_Informe_Final.pptx")
 print("ok", len(prs.slides))
