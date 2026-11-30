@@ -1,7 +1,7 @@
 # Handoff — Presentación de defensa del Informe Final (Proyecto Aurora)
 
 **Fecha:** 27-11-2026 · **Rama:** `claude/bold-maxwell-13fkwp` · **Archivo vigente:** `Presentacion_Aurora_Informe_Final.pptx`
-(28 diapositivas: 17 principales + 11 de respaldo; versión formal del 30-11-2026). Lee este documento antes de tocar la presentación.
+(25 diapositivas: 14 principales + 11 de respaldo; versión formal del 30-11-2026; la demostración se hace en vivo). Lee este documento antes de tocar la presentación.
 
 ## 1. Qué se pidió
 
@@ -42,10 +42,9 @@ remate en cada diapositiva.
 | 7–8 | Casos de uso | Figura 8 con actores · Casos de uso y requerimientos | Figura 8; Tablas 4, 29 y 50 |
 | 9–10 | Arquitectura | Figura 13 · Figura 12 (infraestructura en AWS) | Cap. X |
 | 11–12 | Factibilidad | Costo, VAN, TIR y flujo (gráfico nativo) · Demanda y sensibilidad | Tablas 57, 58, 61, 62 y 63 |
-| 13–15 | Demostración | Guion por rol y casos de uso · Pantallas (Figuras 17, 18, 21 y 24) | Anexo de capturas |
-| 16 | — | Conclusiones y recomendaciones principales | Cap. XVI |
-| 17 | — | Gracias | — |
-| 18–28 | Respaldo | Separador · Requerimientos · Objetivos · Metodología · KPI · SLA · Pruebas · Rendimiento · Implementación y continuidad · Componente de IA · Síntesis de factibilidad | Tablas 1, 4, 5, 8, 38, 40–44, 47, 48, 52, 56 y 64; Figura 14 |
+| 13 | — | Conclusiones y recomendaciones principales | Cap. XVI |
+| 14 | — | Gracias | — |
+| 15–25 | Respaldo | Separador · Requerimientos · Objetivos · Metodología · KPI · SLA · Plan de implementación y puesta en marcha (cap. XIII) · complementarias: Pruebas · Rendimiento · Componente de IA · Síntesis de factibilidad | Tablas 1, 4, 5, 8, 38, 40–44, 47, 48, 52, 56 y 64; Figura 14 |
 
 ## 3. Cómo se genera
 
@@ -86,4 +85,5 @@ Figuras desde `../figuras/` (incluidas las capturas `capturas_2.10.2/` y `captur
 - 1.ª versión (26-11): 13 diapositivas temáticas; reemplazada.
 - 2.ª versión (26-11): según la pauta, 12 + 13 de respaldo.
 - 3.ª versión (26-11): más de una diapositiva por tema donde corresponde: 16 + 12.
-- 4.ª versión (30-11, vigente): formal, solo el marco de la plantilla, contenido en tablas y figuras del informe: 17 + 11.
+- 4.ª versión (30-11, vigente): formal, solo el marco de la plantilla, contenido en tablas y figuras del informe. Sin
+  diapositivas de demostración (se hace en vivo, pedido del equipo): 14 + 11.
