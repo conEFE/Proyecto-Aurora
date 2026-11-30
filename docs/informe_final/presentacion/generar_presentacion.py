@@ -418,40 +418,6 @@ nota(s, "(40 s) La proyección parte con 5 clientes y llega a 26 en el año cinc
      "sensibilidad muestra que la variable crítica es la demanda: con 30 por ciento menos clientes el VAN se vuelve negativo. Por eso "
      "el piloto es la condición principal de viabilidad.")
 
-# ================================================================ 7. DEMOSTRACIÓN
-s = nueva("Demostración", "Demostración del software")
-tabla(s, X0, Y0, [1.6, 5.2, 11.0, 5.86], [
-    ["Paso", "Rol", "Acción en la plataforma", "Casos de uso"],
-    ["1", "Personal administrativo", "Ingresa, registra un paciente ficticio con su consentimiento, crea el caso y carga las mamografías", "CU01, CU04, CU05, CU06"],
-    ["2", "Sistema", "Analiza las imágenes, calcula el nivel de triage y ubica el caso en la cola priorizada", "CU07, CU08, CU09"],
-    ["3", "Médico", "Revisa el caso, valida el resultado automatizado, ajusta el nivel si corresponde, firma y descarga el reporte", "CU10, CU11, CU15, CU16, CU12"],
-    ["4", "Jefatura y finanzas", "Consulta el dashboard de indicadores y el comparador de médicos", "CU14, CU19"],
-], size=20, alto=1.25, alinear={0: PP_ALIGN.CENTER})
-texto(s, X0, Y0 + 6.7, W0, 2.0, [
-    "La demostración se realiza en https://demo.auroracare.cl con datos ficticios. Si el equipo con GPU no está disponible, la "
-    "plataforma usa el proveedor simulado y lo indica con la marca «IA SIMULADA». Si falla la conexión, se usan las pantallas "
-    "de las diapositivas siguientes (Figuras 17, 18, 21 y 24 del informe).",
-], size=21)
-nota(s, "(30 s más la demostración) Como personal administrativo registramos un paciente, creamos el caso y cargamos las "
-     "imágenes. La plataforma analiza y calcula el nivel, y el caso aparece en la cola. Como médico revisamos, validamos el "
-     "resultado, firmamos y descargamos el reporte. Terminamos con el dashboard y el comparador.")
-
-s = nueva("Demostración", "Pantallas del prototipo (1 de 2)")
-figura(s, FIG + "capturas_2.10.2/02_cola.png", X0, Y0, 11.5, 9.6,
-       "Figura 17. Cola de triage priorizada (vista del médico)", "Fuente: Informe Final. Datos ficticios.")
-figura(s, FIG + "capturas_2.10.2/03_caso.png", 13.66, Y0, 11.5, 9.6,
-       "Figura 18. Caso con el resultado del análisis automatizado", "Fuente: Informe Final. Datos ficticios; IA simulada.")
-nota(s, "(15 s) La cola ordena los casos por nivel, puntaje y espera. En el caso se ven las imágenes, el resultado del análisis "
-     "marcado como simulado y la validación médica.")
-
-s = nueva("Demostración", "Pantallas del prototipo (2 de 2)")
-figura(s, FIG + "capturas_2.10.2/06_dashboard.png", X0, Y0, 11.5, 9.6,
-       "Figura 21. Dashboard de indicadores", "Fuente: Informe Final. Datos ficticios.")
-figura(s, FIG + "capturas_2.11.0/09_comparador.png", 13.66, Y0, 11.5, 9.6,
-       "Figura 24. Comparador de médicos", "Fuente: Informe Final. Datos ficticios.")
-nota(s, "(15 s) El dashboard muestra los indicadores de gestión y el desempeño del modelo; el comparador de médicos es la vista "
-     "de la jefatura.")
-
 # ================================================================ CONCLUSIONES
 s = nueva("Cierre", "Conclusiones")
 texto(s, X0, Y0, W0, 9.6, [
@@ -474,8 +440,9 @@ nota(s, "(40 s) El objetivo general se cumplió en desarrollo y evaluación téc
 # ================================================================ RESPALDO
 sep = nueva("Respaldo", "Diapositivas de respaldo")
 texto(sep, X0, 6.0, W0, 2.0, [
-    "Material de apoyo para las preguntas de la comisión: requerimientos, objetivos, metodología, KPI y SLA, plan de pruebas, "
-    "rendimiento, implementación y continuidad, componente de IA y síntesis de factibilidad.",
+    "Material de apoyo para las preguntas de la comisión: levantamiento y análisis de requerimientos, objetivos, justificación "
+    "de la metodología, KPI y SLA, y plan de implementación y puesta en marcha. Complementarias: plan de pruebas, rendimiento, "
+    "componente de análisis automatizado y síntesis de factibilidad.",
 ], size=24)
 nota(sep, "Separador: lo siguiente se muestra solo si la comisión pregunta.")
 
@@ -497,7 +464,7 @@ pie(s, "Fuente: Informe Final, Tablas 1 y 4. 12 historias de usuario priorizadas
 nota(s, "Los requerimientos provienen de doce historias de usuario priorizadas con MoSCoW. Son nueve funcionales y cinco no funcionales, "
      "con criterios de aceptación y trazabilidad hasta los casos de prueba.")
 
-s = nueva("Respaldo", "Objetivos del proyecto")
+s = nueva("Respaldo", "Objetivo general y objetivos específicos")
 texto(s, X0, Y0, W0, 2.2, [
     ("h", "Objetivo general"),
     "Desarrollar y evaluar un prototipo funcional de una plataforma web que centralice la gestión inicial de pacientes y casos "
@@ -569,6 +536,25 @@ texto(s, X0, Y0 + 4.8, W0, 3.0, [
 pie(s, "Fuente: Informe Final, Tablas 40 y 41.")
 nota(s, "Son metas de diseño para un piloto. No existe un acuerdo firmado con una institución.")
 
+s = nueva("Respaldo", "Plan de implementación y puesta en marcha")
+tabla(s, X0, Y0, [4.4, 9.0, 10.26], [
+    ["Elemento", "Medida planificada (Unidad 2)", "Estado en el entorno de demostración"],
+    ["Aplicación", "Reinicio automático de contenedores", "Reinicio automático configurado en Docker Compose"],
+    ["Base de datos", "RDS con respaldos automáticos; Multi-AZ en fase productiva", "RDS de instancia única; respaldo de 1 día y volcado diario a S3 (35 días)"],
+    ["Imágenes", "S3 con versionado", "Bucket privado con versionado y cifrado"],
+    ["Monitoreo", "Alarmas de CloudWatch", "Chequeo de /health cada minuto con alarmas por correo"],
+    ["Capacidad", "Prueba con 100 usuarios concurrentes", "p95 de 14,98 s y 0 errores; la meta se cumple hasta 25 usuarios"],
+    ["Análisis automatizado", "Contenedor de inferencia en la nube", "Equipo con GPU; ante indisponibilidad, proveedor simulado identificado"],
+    ["Software", "Pruebas automatizadas en cada cambio", "Integración continua activa en la rama principal"],
+], size=18, alto=0.92, negrita_col0=True)
+tabla(s, X0, Y0 + 7.75, [4.4, 9.0, 5.0, 5.26], [
+    ["Prioridad", "Definición", "Respuesta", "Restablecimiento"],
+    ["P1 – Crítica", "Servicio caído o exposición de datos personales", "≤ 1 h", "≤ 4 h"],
+], size=17, alto=0.6, negrita_col0=True)
+pie(s, "Fuente: Informe Final, capítulo XIII (gestión de disponibilidad, continuidad y mantención), Tablas 52 y 56. Restauración de un respaldo probada el 24-11-2026.")
+nota(s, "La meta de disponibilidad es 99% mensual. Hay reinicio automático, respaldo diario con restauración probada y chequeo de "
+     "disponibilidad cada minuto. Para un piloto faltan Multi-AZ, una copia fuera de AWS y un monitor externo.")
+
 s = nueva("Respaldo", "Plan de pruebas y resultados")
 tabla(s, X0, Y0, [9.0, 9.2, 5.46], [
     ["Indicador", "Resultado al 25-11-2026", "Criterio de salida"],
@@ -604,25 +590,6 @@ texto(s, 18.2, Y0, 6.96, 9.0, [
 ], size=20)
 nota(s, "La prueba de carga detectó dos bloqueos, corregidos en las versiones 2.10.1 y 2.10.2. En AWS la meta se cumple hasta 25 "
      "usuarios. La 2.12.0 cuadruplicó la capacidad en local; falta medirla en AWS.")
-
-s = nueva("Respaldo", "Implementación y continuidad")
-tabla(s, X0, Y0, [4.4, 9.0, 10.26], [
-    ["Elemento", "Medida planificada (Unidad 2)", "Estado en el entorno de demostración"],
-    ["Aplicación", "Reinicio automático de contenedores", "Reinicio automático configurado en Docker Compose"],
-    ["Base de datos", "RDS con respaldos automáticos; Multi-AZ en fase productiva", "RDS de instancia única; respaldo de 1 día y volcado diario a S3 (35 días)"],
-    ["Imágenes", "S3 con versionado", "Bucket privado con versionado y cifrado"],
-    ["Monitoreo", "Alarmas de CloudWatch", "Chequeo de /health cada minuto con alarmas por correo"],
-    ["Capacidad", "Prueba con 100 usuarios concurrentes", "p95 de 14,98 s y 0 errores; la meta se cumple hasta 25 usuarios"],
-    ["Análisis automatizado", "Contenedor de inferencia en la nube", "Equipo con GPU; ante indisponibilidad, proveedor simulado identificado"],
-    ["Software", "Pruebas automatizadas en cada cambio", "Integración continua activa en la rama principal"],
-], size=18, alto=0.92, negrita_col0=True)
-tabla(s, X0, Y0 + 7.75, [4.4, 9.0, 5.0, 5.26], [
-    ["Prioridad", "Definición", "Respuesta", "Restablecimiento"],
-    ["P1 – Crítica", "Servicio caído o exposición de datos personales", "≤ 1 h", "≤ 4 h"],
-], size=17, alto=0.6, negrita_col0=True)
-pie(s, "Fuente: Informe Final, Tablas 52 y 56. Restauración de un respaldo probada el 24-11-2026.")
-nota(s, "La meta de disponibilidad es 99% mensual. Hay reinicio automático, respaldo diario con restauración probada y chequeo de "
-     "disponibilidad cada minuto. Para un piloto faltan Multi-AZ, una copia fuera de AWS y un monitor externo.")
 
 s = nueva("Respaldo", "Componente de análisis automatizado")
 figura(s, FIG + "it15_cnn.png", X0, Y0, 11.0, 10.0,
