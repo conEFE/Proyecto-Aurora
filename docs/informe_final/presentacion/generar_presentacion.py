@@ -165,6 +165,7 @@ texto(s, X0, Y0, 11.4, 9.6, [
     ("•", "Antecedentes, exámenes e imágenes distribuidos entre distintos medios."),
     ("•", "Priorización sin criterios explícitos ni estandarizados."),
     ("•", "Sin indicadores consolidados de estados y tiempos."),
+    ("•", "La gestión de imágenes y del análisis automatizado exige seguridad, disponibilidad y trazabilidad."),
 ])
 texto(s, 13.5, Y0, 11.66, 9.6, [
     ("h", "Impacto"),
@@ -185,7 +186,7 @@ tabla(s, X0, Y0, [4.4, 8.3, 10.96], [
     ["Dimensión", "Productos CADe/CADx (Transpara, Lunit INSIGHT MMG, ProFound AI)", "Proyecto Aurora"],
     ["Objeto principal", "Análisis de la imagen: hallazgos y puntaje de sospecha por examen", "Gestión del caso: paciente, consentimiento, exámenes, triage, revisión, reporte e indicadores"],
     ["Priorización", "Puntaje de la imagen", "Reglas clínicas configurables (BI-RADS, síntomas, antecedentes, edad); el resultado del modelo es un insumo más"],
-    ["Integración", "PACS y estaciones de lectura; formato DICOM", "Navegador web; no requiere HIS, RIS ni PACS"],
+    ["Integración", "PACS y estaciones de lectura; formato DICOM", "Navegador web; no requiere HIS, RIS ni PACS (DICOM pendiente)"],
     ["Condición regulatoria", "Autorización FDA 510(k) y marcado CE", "Prototipo sin autorización sanitaria ni validación clínica"],
     ["Trazabilidad", "Según el producto y la integración", "Consentimiento versionado, solicitudes de titulares y bitácora de auditoría"],
     ["Costo", "Licencia comercial", "Código abierto; suscripción proyectada de $1.200.000 mensuales"],
@@ -199,13 +200,13 @@ nota(s, "(40 s) Existen productos de IA autorizados para mamografía. Analizan l
 s = nueva("Modelo de negocio", "Modelo de negocio CANVAS")
 canvas = [
     ["Socios clave", "Actividades clave", "Propuesta de valor", "Relación con clientes", "Segmentos de clientes"],
-    ["Amazon Web Services (infraestructura).\nInstitución de salud para un piloto (sin acuerdo formal).\nMédicos revisores del triage y del modelo.",
+    ["Amazon Web Services (infraestructura).\nNueva Clínica Cordillera, institución de referencia (sin acuerdo formal).\nMédicos revisores del triage y del modelo.",
      "Desarrollo y mantención de la plataforma.\nImplementación y soporte.\nValidación del modelo.",
      "Gestión del caso completo con priorización configurable por los médicos.\nResultado automatizado como apoyo, validado por el médico.\nFunciona en el navegador, sin integrar HIS, RIS ni PACS.",
      "Soporte de lunes a viernes, 08:00 a 20:00, con niveles de servicio (Tabla 40).",
      "Clínicas privadas medianas con imagenología en las regiones Metropolitana, de Valparaíso y del Biobío.\nCentros de diagnóstico mamario y oncológicos.\nMercado disponible: 121 instituciones."],
     ["", "Recursos clave", "", "Canales", ""],
-    ["", "Plataforma y modelo propios.\nEquipo de tres integrantes.\nInfraestructura en AWS.", "", "Venta directa a instituciones.\nServicio web por suscripción.", ""],
+    ["", "Plataforma y modelo propios.\nDatos públicos CBIS-DDSM y CMMD.\nEquipo de tres integrantes.\nInfraestructura en AWS.", "", "Venta directa a instituciones.\nServicio web por suscripción.", ""],
 ]
 g = tabla(s, X0, Y0, [4.73] * 5, canvas, size=18, alto=0.5, arriba=True)
 t = g.table
@@ -240,9 +241,15 @@ tabla(s, X0, Y0, [4.6, 11.2, 7.86], [
     ["Datos", "PostgreSQL 16 (Amazon RDS); Amazon S3", "Base de datos e imágenes cifradas"],
     ["Análisis automatizado", "PyTorch (CNN ResNet18); Ultralytics YOLO11s", "Clasificación y localización (prototipo)"],
     ["Despliegue", "Docker, Docker Compose, Caddy, GitHub Actions", "Contenedores, HTTPS e integración continua"],
+    ["Nube y red", "Amazon Web Services (EC2, RDS, S3, Route 53, CloudWatch); Tailscale", "Entorno de demostración y red privada con el equipo con GPU"],
     ["Calidad", "pytest, ruff, ESLint, OWASP ZAP", "Pruebas, análisis estático y escaneo de seguridad"],
-], size=20, alto=0.95, negrita_col0=True)
-pie(s, "Fuente: Informe Final, Tabla 26. Todo el software base es de código abierto.")
+], size=19, alto=0.8, negrita_col0=True)
+texto(s, X0, 10.15, W0, 2.2, [
+    "Hardware: tres notebooks de desarrollo con monitores, disco de respaldo, router y UPS, cotizados en $3.636.710 (Tabla 60), "
+    "y un equipo con GPU NVIDIA RTX 3060 para el servicio de inferencia (Tabla 33).",
+    "Servicios TI: GitHub, Figma y Microsoft 365 (Tabla 27).",
+], size=19, after=4)
+pie(s, "Fuente: Informe Final, Tablas 26, 27, 33 y 60. Todo el software base es de código abierto.")
 nota(s, "(30 s) La interfaz está hecha en React con TypeScript, la API en FastAPI con SQLAlchemy y Alembic, y los datos en "
      "PostgreSQL sobre Amazon RDS, con las imágenes cifradas en S3. El análisis automatizado usa PyTorch y YOLO como prototipo. "
      "Se despliega con contenedores Docker, Caddy para HTTPS y GitHub Actions para la integración continua.")
@@ -275,7 +282,8 @@ pie(s, "Fuente: Informe Final, Tablas 20, 24 y 25. Puntaje de 1 a 5 con escala a
 nota(s, "(45 s) Para la evaluación cuantitativa usamos una matriz de decisión ponderada con cinco criterios; los pesos se "
      "verificaron con una comparación por pares AHP. En cuatro componentes la elegida gana con holgura. El ejemplo cualitativo es "
      "el backend: con pesos iguales FastAPI empata con Django REST, y se eligió FastAPI por su modelo asíncrono, la validación con "
-     "Pydantic y la documentación automática.")
+     "Pydantic y la documentación automática. Si preguntan por la CNN: la matriz evaluó el detector (YOLO); el clasificador "
+     "ResNet18 se incorporó durante el desarrollo del modelo, tras siete intentos documentados en la sección 10.7.1.1.")
 
 # ================================================================ 4. CASOS DE USO
 s = nueva("Casos de uso", "Casos de uso principales")
@@ -285,8 +293,9 @@ texto(s, 12.9, Y0, 12.26, 9.6, [
     ("h", "Actores y mínimo privilegio"),
     ("•", "Personal administrativo: pacientes, casos e imágenes."),
     ("•", "Médico: cola priorizada, revisión, validación del resultado automatizado, firma y parámetros del triage."),
-    ("•", "Administrador del sistema: usuarios, roles y bitácora de auditoría."),
+    ("•", "Administrador del sistema: usuarios, roles, bitácora de auditoría y comparador de médicos."),
     ("•", "Jefatura y finanzas: indicadores agregados y comparador de médicos, sin acceso a datos clínicos."),
+    ("•", "Todos los roles: inicio de sesión, cambio de contraseña y dashboard."),
     ("h", "Relación con el problema"),
     "La carga de un examen (CU06) incluye el análisis de la imagen (CU07) y el cálculo del triage (CU08), de modo que el caso "
     "llega priorizado a la cola (CU09). CU10 y CU13 aseguran que el criterio clínico prevalezca sobre el cálculo automático.",
@@ -296,18 +305,21 @@ nota(s, "(35 s) El diagrama tiene veinte casos de uso y cuatro actores con míni
      "puede sobrescribir el nivel con un motivo y configurar los parámetros.")
 
 s = nueva("Casos de uso", "Casos de uso y requerimientos")
-tabla(s, X0, Y0, [6.5, 10.2, 4.4, 2.56], [
+tabla(s, X0, Y0, [8.3, 7.6, 5.2, 2.56], [
     ["Caso de uso", "Descripción", "Actor", "Requerimiento"],
-    ["CU01 Iniciar sesión · CU02 Gestionar usuarios", "Acceso por rol y administración de cuentas", "Todos · Administrador", "RF01"],
+    ["CU01 Iniciar sesión · CU17 Cambiar contraseña · CU20 Activar cuenta", "Acceso por rol y gestión de credenciales", "Todos", "RF01"],
+    ["CU02 Gestionar usuarios y roles", "Alta, cambio de rol y desactivación", "Administrador", "RF01"],
+    ["CU03 Consultar bitácora de auditoría", "Trazabilidad de las operaciones", "Administrador", "RNF05"],
     ["CU04 Registrar paciente y consentimiento", "Datos, antecedentes y consentimiento versionado", "Administrativo, médico", "RF02"],
     ["CU05 Caso clínico · CU06 Exámenes e imágenes", "Creación del caso y carga cifrada de imágenes", "Administrativo, médico", "RF03, RF04"],
     ["CU07 Analizar imagen", "Resultado del modelo, identificado como prototipo o simulado", "Sistema", "RF08"],
-    ["CU08 Calcular triage · CU09 Cola · CU10 Sobrescribir", "Nivel de prioridad, cola ordenada y ajuste médico con motivo", "Sistema, médico", "RF05"],
+    ["CU08 Calcular triage · CU09 Consultar cola priorizada", "Nivel de prioridad y cola ordenada", "Sistema · administrativo, médico", "RF05"],
+    ["CU10 Sobrescribir nivel · CU13 Configurar parámetros", "Ajuste con motivo y parámetros versionados", "Médico", "RF05"],
     ["CU11 Revisar caso · CU15 Validar informe de IA", "Revisión, resultado y validación por imagen", "Médico", "RF03, RF08"],
     ["CU12 Reporte PDF · CU16 Firmar reporte", "Reporte clínico con firma del médico", "Médico", "RF06"],
-    ["CU14 Dashboard · CU19 Comparar médicos", "Indicadores de gestión y desempeño", "Médico, jefatura", "RF07"],
-    ["CU18 Solicitudes de titulares de datos", "Acceso, rectificación, supresión, oposición, portabilidad y bloqueo", "Administrativo, médico", "RF09"],
-], size=19, alto=0.92, negrita_col0=True, alinear={3: PP_ALIGN.CENTER})
+    ["CU14 Dashboard · CU19 Comparar médicos", "Indicadores de gestión y desempeño", "Todos · jefatura, administrador", "RF07"],
+    ["CU18 Solicitudes de titulares de datos", "Derechos de acceso, rectificación, supresión, oposición, portabilidad y bloqueo", "Administrativo, médico", "RF09"],
+], size=17, alto=0.72, negrita_col0=True, alinear={3: PP_ALIGN.CENTER})
 pie(s, "Fuente: Informe Final, Tablas 4 y 29. La trazabilidad hasta los casos de prueba está en la Tabla 50.")
 nota(s, "(40 s) Cada caso de uso se vincula con un requerimiento funcional: el registro de pacientes con RF02, el triage con RF05, el "
      "reporte firmado con RF06, el análisis automatizado con RF08 y los derechos de los titulares con RF09. La matriz de "
@@ -331,11 +343,12 @@ s = nueva("Arquitectura", "Infraestructura desplegada en AWS")
 figura(s, FIG + "cap10_infraestructura.png", X0, Y0, 16.3, 10.0,
        "Figura 12. Infraestructura cloud desplegada del entorno de demostración", "Fuente: Informe Final.")
 texto(s, 18.4, Y0 + 0.6, 6.76, 9.4, [
-    ("•", "Proyecto de AWS en la región us-east-2."),
+    ("•", "Proyecto de AWS en la región us-east-2; sitio en demo.auroracare.cl (Route 53)."),
     ("•", "Servidor EC2 con los contenedores web y backend; base de datos en Amazon RDS, privada y cifrada; imágenes cifradas en Amazon S3."),
     ("•", "Respaldo diario de la base en S3, con restauración probada."),
     ("•", "Chequeo de disponibilidad cada minuto con alarma por correo."),
     ("•", "Modelo en un equipo con GPU, conectado por Tailscale."),
+    ("•", "Costo de la demostración: cerca de USD 26 al mes, cubierto con créditos (Tabla 59)."),
 ], size=22)
 nota(s, "(40 s) El entorno de demostración está en AWS, en la región us-east-2. Un servidor EC2 ejecuta los contenedores; Caddy "
      "termina el HTTPS. La base está en RDS, privada y cifrada, y las imágenes en S3, cifradas. Hay respaldo diario con "
@@ -363,7 +376,7 @@ cd = CategoryChartData()
 cd.categories = ["Año 0", "Año 1", "Año 2", "Año 3", "Año 4", "Año 5"]
 cd.add_series("Flujo neto (millones de pesos)", (-70.0, -36.0, 24.0, 97.8, 119.4, 156.3))
 texto(s, 13.0, Y0, 12.16, 0.6, [("h", "Flujo neto de la fase comercial (millones de pesos)")], after=4)
-ch = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(13.0), Inches(Y0 + 0.7), Inches(12.16), Inches(7.6), cd).chart
+ch = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(13.0), Inches(Y0 + 0.7), Inches(12.16), Inches(5.2), cd).chart
 ch.has_legend = False; ch.has_title = False
 from pptx.enum.chart import XL_TICK_LABEL_POSITION
 ch.category_axis.tick_label_position = XL_TICK_LABEL_POSITION.LOW
@@ -384,12 +397,19 @@ ch.category_axis.tick_labels.font.size = Pt(16); ch.category_axis.tick_labels.fo
 ch.value_axis.tick_labels.font.size = Pt(14); ch.value_axis.tick_labels.font.color.rgb = TXT
 ch.value_axis.has_major_gridlines = True
 ch.value_axis.major_gridlines.format.line.color.rgb = RGBColor(0xD9, 0xD9, 0xD9)
-texto(s, 13.0, Y0 + 8.4, 12.16, 0.9, ["El flujo acumulado se vuelve positivo en el año 3. Supuestos: inversión de $70.000.000 y "
-                                       "suscripción de $1.200.000 mensuales (Tabla 61)."], size=18)
-pie(s, "Fuente: Informe Final, Tablas 58, 62 y 63.")
+texto(s, 13.0, Y0 + 6.05, 12.16, 3.6, [
+    ("h", "Beneficio esperado"),
+    "El precio se fundamenta en el valor de ordenar la carga de lectura: en el ensayo MASAI, la lectura apoyada por IA detectó "
+    "6,1 cánceres por cada 1.000 mujeres, frente a 5,1 con la doble lectura habitual, y redujo en 44% las lecturas de los "
+    "radiólogos (Lång et al., 2023). Aurora prioriza la cola y no reemplaza la lectura: su beneficio efectivo debe medirse en un piloto (K4).",
+], size=18, after=4)
+texto(s, X0, Y0 + 8.55, 10.5, 1.2, ["Supuestos (Tabla 61): horizonte de 5 años, inversión de $70.000.000, tasa de descuento de 14%, "
+                                     "impuesto de 27% y valor de desecho de $8.000.000. El flujo acumulado es positivo desde el año 3."], size=17)
+pie(s, "Fuente: Informe Final, capítulo XIV y Tablas 58, 61, 62 y 63.")
 nota(s, "(45 s) El prototipo costó 47 millones en ocho meses, la mayor parte en recursos humanos. Para la fase comercial, con una "
      "inversión de 70 millones y una suscripción de 1,2 millones mensuales, el VAN es de 134,8 millones a una tasa de 14 por ciento, "
-     "la TIR de 45 por ciento y la inversión se recupera en 2,84 años.")
+     "la TIR de 45 por ciento y la inversión se recupera en 2,84 años. El beneficio se apoya en la evidencia del ensayo MASAI, pero en "
+     "Aurora debe medirse en un piloto.")
 
 s = nueva("Factibilidad", "Demanda y sensibilidad")
 tabla(s, X0, Y0, [1.6, 2.2, 4.4, 3.4], [
@@ -423,16 +443,14 @@ s = nueva("Cierre", "Conclusiones")
 texto(s, X0, Y0, W0, 9.6, [
     "El objetivo general se cumplió en cuanto a desarrollo y evaluación técnica: el prototipo está implementado, desplegado en un "
     "entorno de demostración y verificado con 340 pruebas automatizadas aprobadas. La evaluación clínica no forma parte de lo acreditado.",
-    ("•", "Arquitectura por capas como monolito modular, con el análisis automatizado desacoplado mediante una interfaz de proveedor."),
-    ("•", "Triage con reglas y puntaje ponderado de parámetros versionados, con sobrescritura profesional; sus parámetros requieren validación clínica."),
-    ("•", "Modelo con AUC de 0,838 y sensibilidad de 0,849 en conjuntos públicos, sin validación clínica formal."),
+    ("•", "El triage aplica reglas y un puntaje ponderado con parámetros versionados; el médico puede sobrescribirlo con motivo."),
+    ("•", "El modelo alcanza un AUC de 0,838 en conjuntos públicos y no cuenta con validación clínica formal."),
     ("•", "La factibilidad económica es positiva en el escenario base, pero depende de una demanda aún no validada."),
-    ("•", "El acuerdo de servicio y el piloto no se concretaron por la ausencia de un compromiso formal de una institución de salud."),
-    ("h", "Recomendaciones principales"),
-    ("•", "Validación clínica formal del componente de análisis automatizado antes de usarlo con pacientes."),
-    ("•", "Desplegar la versión 2.12.0 y repetir la prueba de carga PC-01 en el entorno de demostración."),
-    ("•", "Formalizar un acuerdo con una institución de salud para un piloto con datos reales."),
-], size=22, after=8)
+    ("•", "El acuerdo de servicio y el piloto no se concretaron por la falta de un compromiso formal de una institución."),
+    ("h", "Recomendaciones"),
+    ("•", "Validar clínicamente el componente de análisis automatizado antes de usarlo con pacientes."),
+    ("•", "Formalizar un piloto con una institución de salud, con su acuerdo de tratamiento de datos."),
+], size=23, after=10)
 nota(s, "(40 s) El objetivo general se cumplió en desarrollo y evaluación técnica, sin acreditar evaluación clínica. Las limitaciones "
      "principales son la falta de validación clínica del modelo y de un piloto con una institución. Recomendamos validar el modelo, "
      "repetir la prueba de carga con la versión 2.12.0 y formalizar un piloto.")
@@ -442,27 +460,52 @@ sep = nueva("Respaldo", "Diapositivas de respaldo")
 texto(sep, X0, 6.0, W0, 2.0, [
     "Material de apoyo para las preguntas de la comisión: levantamiento y análisis de requerimientos, objetivos, justificación "
     "de la metodología, KPI y SLA, y plan de implementación y puesta en marcha. Complementarias: plan de pruebas, rendimiento, "
-    "componente de análisis automatizado y síntesis de factibilidad.",
+    "componente de análisis automatizado, matriz de riesgos, carta Gantt y síntesis de factibilidad.",
 ], size=24)
 nota(sep, "Separador: lo siguiente se muestra solo si la comisión pregunta.")
 
-s = nueva("Respaldo", "Levantamiento y análisis de requerimientos")
-tabla(s, X0, Y0, [2.1, 21.56], [
+s = nueva("Respaldo", "Levantamiento de requerimientos")
+texto(s, X0, Y0, 13.2, 9.4, [
+    ("h", "Instrumentos utilizados"),
+    ("•", "Revisión bibliográfica y de proyectos similares: plataformas de apoyo clínico y sistemas de triage digital."),
+    ("•", "Reuniones del equipo de trabajo: alcance, necesidades funcionales, restricciones técnicas y prioridades."),
+    ("•", "Consultas informales con perfiles clínicos y administrativos de referencia."),
+    "Las consultas no fueron entrevistas estructuradas: sus resultados orientan, pero no constituyen una validación formal de los "
+    "requerimientos. Con estos antecedentes se elaboraron las historias de usuario y los requerimientos funcionales y no funcionales.",
+], size=21)
+tabla(s, 15.4, Y0, [3.6, 2.0, 4.16], [
+    ["Prioridad (MoSCoW)", "N.º", "Historias"],
+    ["Must Have", "7", "HU01–HU05, HU09, HU11"],
+    ["Should Have", "4", "HU06, HU08, HU10, HU12"],
+    ["Could Have", "1", "HU07"],
+], size=18, alto=0.8, alinear={1: PP_ALIGN.CENTER})
+pie(s, "Fuente: Informe Final, capítulo III y Tabla 1.")
+nota(s, "Se usaron tres instrumentos: revisión bibliográfica y de soluciones existentes, reuniones del equipo y consultas informales "
+     "con perfiles clínicos, que no son una validación formal. Resultaron doce historias de usuario priorizadas con MoSCoW.")
+
+s = nueva("Respaldo", "Requerimientos funcionales y no funcionales")
+tabla(s, X0, Y0, [1.6, 12.4], [
     ["ID", "Requerimiento funcional"],
-    ["RF01", "Autenticación de usuarios con roles diferenciados y control de acceso según el rol."],
-    ["RF02", "Registro y gestión de pacientes, antecedentes clínicos básicos y consentimiento informado."],
-    ["RF03", "Creación y gestión de casos clínicos asociados a un paciente y registro de su resultado."],
-    ["RF04", "Carga y consulta de exámenes e imágenes asociados a un caso."],
-    ["RF05", "Módulo de triage que prioriza los casos según criterios clínicos predefinidos y configurables."],
-    ["RF06", "Reportes clínicos en PDF con la conformidad del médico revisor."],
-    ["RF07", "Dashboard con métricas de atención para los perfiles autorizados."],
-    ["RF08", "Resultados del análisis automatizado a disposición del médico, identificando los simulados, y registro de su evaluación."],
-    ["RF09", "Registro y gestión de las solicitudes de los titulares de datos, con trazabilidad de su estado y plazo."],
-], size=19, alto=0.78, negrita_col0=True)
-pie(s, "Fuente: Informe Final, Tablas 1 y 4. 12 historias de usuario priorizadas con MoSCoW; 5 requerimientos no funcionales (Tabla 5), "
-       "entre ellos RNF03: percentil 95 ≤ 3 s.")
-nota(s, "Los requerimientos provienen de doce historias de usuario priorizadas con MoSCoW. Son nueve funcionales y cinco no funcionales, "
-     "con criterios de aceptación y trazabilidad hasta los casos de prueba.")
+    ["RF01", "Autenticación con roles diferenciados y control de acceso según el rol"],
+    ["RF02", "Registro y gestión de pacientes, antecedentes básicos y consentimiento"],
+    ["RF03", "Creación y gestión de casos clínicos y registro de su resultado"],
+    ["RF04", "Carga y consulta de exámenes e imágenes de un caso"],
+    ["RF05", "Triage que prioriza según criterios clínicos predefinidos y configurables"],
+    ["RF06", "Reportes clínicos en PDF con la conformidad del médico revisor"],
+    ["RF07", "Dashboard con métricas de atención para los perfiles autorizados"],
+    ["RF08", "Resultados del análisis automatizado, identificando los simulados, y evaluación médica"],
+    ["RF09", "Gestión de las solicitudes de los titulares de datos, con estado y plazo"],
+], size=16, alto=0.82, negrita_col0=True)
+tabla(s, 16.2, Y0, [2.0, 2.6, 4.36], [
+    ["ID", "Categoría", "Criterio"],
+    ["RNF01", "Seguridad", "Confidencialidad de datos clínicos sensibles"],
+    ["RNF02", "Escalabilidad", "Modular; nuevas funciones sin afectar lo existente"],
+    ["RNF03", "Rendimiento", "p95 ≤ 3 s en registro y consulta"],
+    ["RNF04", "Disponibilidad", "Infraestructura cloud con redundancia básica"],
+    ["RNF05", "Trazabilidad", "Bitácora de acciones sobre casos y pacientes"],
+], size=16, alto=1.0, negrita_col0=True)
+pie(s, "Fuente: Informe Final, Tablas 4 y 5. La trazabilidad hasta los casos de prueba está en la Tabla 50.")
+nota(s, "Nueve requerimientos funcionales y cinco no funcionales, con criterios de aceptación y trazabilidad hasta las pruebas.")
 
 s = nueva("Respaldo", "Objetivo general y objetivos específicos")
 texto(s, X0, Y0, W0, 2.2, [
@@ -536,7 +579,7 @@ texto(s, X0, Y0 + 4.8, W0, 3.0, [
 pie(s, "Fuente: Informe Final, Tablas 40 y 41.")
 nota(s, "Son metas de diseño para un piloto. No existe un acuerdo firmado con una institución.")
 
-s = nueva("Respaldo", "Plan de implementación y puesta en marcha")
+s = nueva("Respaldo", "Plan de implementación: disponibilidad")
 tabla(s, X0, Y0, [4.4, 9.0, 10.26], [
     ["Elemento", "Medida planificada (Unidad 2)", "Estado en el entorno de demostración"],
     ["Aplicación", "Reinicio automático de contenedores", "Reinicio automático configurado en Docker Compose"],
@@ -545,15 +588,63 @@ tabla(s, X0, Y0, [4.4, 9.0, 10.26], [
     ["Monitoreo", "Alarmas de CloudWatch", "Chequeo de /health cada minuto con alarmas por correo"],
     ["Capacidad", "Prueba con 100 usuarios concurrentes", "p95 de 14,98 s y 0 errores; la meta se cumple hasta 25 usuarios"],
     ["Análisis automatizado", "Contenedor de inferencia en la nube", "Equipo con GPU; ante indisponibilidad, proveedor simulado identificado"],
-    ["Software", "Pruebas automatizadas en cada cambio", "Integración continua activa en la rama principal"],
-], size=18, alto=0.92, negrita_col0=True)
-tabla(s, X0, Y0 + 7.75, [4.4, 9.0, 5.0, 5.26], [
+], size=18, alto=0.95, negrita_col0=True)
+texto(s, X0, Y0 + 7.0, W0, 2.4, [
+    "Meta: 99% de disponibilidad mensual, es decir, como máximo cerca de 7,3 horas sin servicio no programado al mes.",
+    "Responsables: Juan Francisco Meneses, la infraestructura; Felipe Campos, la aplicación y el motor de triage; Francisca Neira, "
+    "la comunicación con la institución usuaria.",
+], size=20)
+pie(s, "Fuente: Informe Final, capítulo XIII y Tabla 52.")
+nota(s, "La meta es 99% mensual. Hay reinicio automático, respaldos diarios y un chequeo de disponibilidad cada minuto. Para un "
+     "piloto faltan Multi-AZ, una copia fuera de AWS y un monitor externo.")
+
+s = nueva("Respaldo", "Plan de implementación: continuidad")
+tabla(s, X0, Y0, [6.2, 6.0, 1.6, 1.6, 8.26], [
+    ["Servicio", "Impacto de la interrupción", "RTO", "RPO", "Contingencia manual"],
+    ["Gestión de casos e imágenes", "Alto: no se registran casos nuevos", "4 h", "24 h", "Registro habitual y carga posterior"],
+    ["Triage y cola priorizada", "Alto: sin priorización automática", "4 h", "24 h", "Cola por orden de llegada con priorización del médico"],
+    ["Reportes y métricas", "Medio: se postergan informes", "24 h", "24 h", "Postergar la emisión; reporte manual si es urgente"],
+    ["Bitácora de auditoría", "Alto: cumplimiento legal", "4 h", "24 h", "Suspender el acceso a datos clínicos"],
+], size=17, alto=0.75, negrita_col0=True, alinear={2: PP_ALIGN.CENTER, 3: PP_ALIGN.CENTER})
+tabla(s, X0, Y0 + 4.3, [6.2, 9.6, 7.86], [
+    ["Escenario", "Respuesta", "Preparación actual"],
+    ["Caída de la instancia", "Relanzar la instancia y los contenedores desde las imágenes publicadas", "Imágenes versionadas; procedimiento documentado"],
+    ["Corrupción o borrado de datos", "Restaurar el último volcado o el respaldo de RDS", "Restauración probada el 24-11-2026 (unos 3 s)"],
+    ["Compromiso de credenciales", "Rotar secretos, revisar la bitácora y notificar", "Script de rotación con pruebas"],
+    ["Indisponibilidad de la región", "Levantar en otra región o proveedor desde una copia externa", "Sin copia fuera de la región"],
+], size=17, alto=0.82, negrita_col0=True)
+pie(s, "Fuente: Informe Final, Tablas 53 y 54.")
+nota(s, "El análisis de impacto fija RTO de 4 horas y RPO de 24 horas para los servicios críticos. La restauración de un respaldo ya se "
+     "probó. La principal brecha es que no hay una copia fuera de la región de AWS.")
+
+s = nueva("Respaldo", "Plan de mantención")
+tabla(s, X0, Y0, [4.8, 9.0, 5.6], [
+    ["Elemento de configuración", "Control", "Responsable"],
+    ["Código fuente", "GitHub; ramas de trabajo y etiquetas de versión", "F. Campos / J. F. Meneses"],
+    ["Esquema de base de datos", "Migraciones Alembic versionadas y reversibles", "F. Campos"],
+    ["Parámetros de triage", "Versión, autor y fecha de cada cambio", "Médico usuario / F. Campos"],
+    ["Configuración y secretos", "Fuera del repositorio; Secrets Manager", "J. F. Meneses"],
+    ["Imágenes de contenedor", "GitHub Container Registry, por commit o versión", "J. F. Meneses"],
+    ["Modelo de IA", "Versión registrada en cada resultado", "J. F. Meneses"],
+    ["Documentación", "Carpeta docs/ y entregas académicas", "F. Neira"],
+], size=17, alto=0.72, negrita_col0=True)
+tabla(s, X0, Y0 + 6.25, [3.8, 8.2, 3.6, 3.8], [
     ["Prioridad", "Definición", "Respuesta", "Restablecimiento"],
     ["P1 – Crítica", "Servicio caído o exposición de datos personales", "≤ 1 h", "≤ 4 h"],
-], size=17, alto=0.6, negrita_col0=True)
-pie(s, "Fuente: Informe Final, capítulo XIII (gestión de disponibilidad, continuidad y mantención), Tablas 52 y 56. Restauración de un respaldo probada el 24-11-2026.")
-nota(s, "La meta de disponibilidad es 99% mensual. Hay reinicio automático, respaldo diario con restauración probada y chequeo de "
-     "disponibilidad cada minuto. Para un piloto faltan Multi-AZ, una copia fuera de AWS y un monitor externo.")
+    ["P2 – Alta", "Función clave degradada, con alternativa manual", "≤ 4 h hábiles", "≤ 1 día hábil"],
+    ["P3 – Media", "Falla parcial con alternativa disponible", "≤ 1 día hábil", "≤ 5 días hábiles"],
+    ["P4 – Baja", "Defecto menor o cosmético", "≤ 3 días hábiles", "Siguiente sprint"],
+], size=17, alto=0.62, negrita_col0=True)
+texto(s, 21.5, Y0, 3.66, 9.4, [
+    ("h", "Cambios"),
+    "Cada cambio se registra como solicitud, se evalúa su impacto, se aprueba y se implementa por pull request con revisión e "
+    "integración continua.",
+    ("h", "Versiones"),
+    "Semantic Versioning 2.0.0.",
+], size=17, after=6)
+pie(s, "Fuente: Informe Final, capítulo XIII y Tablas 55 y 56.")
+nota(s, "Siete elementos de configuración con su responsable, versiones semánticas, solicitudes de cambio con revisión y una matriz de "
+     "incidentes de cuatro prioridades.")
 
 s = nueva("Respaldo", "Plan de pruebas y resultados")
 tabla(s, X0, Y0, [9.0, 9.2, 5.46], [
@@ -610,6 +701,27 @@ texto(s, 13.2, Y0 + 4.0, 11.96, 6.0, [
 ], size=20)
 nota(s, "El componente tiene dos etapas: una CNN ResNet18 que estima la probabilidad de malignidad y YOLO11s que localiza masas. "
      "Con división por paciente, el AUC es 0,838. No tiene validación clínica.")
+
+s = nueva("Respaldo", "Matriz de riesgos")
+tabla(s, X0, Y0, [1.4, 7.6, 2.2, 8.4, 4.06], [
+    ["ID", "Riesgo", "Nivel", "Mitigación", "Estado al 23-11"],
+    ["R4", "Desempeño del modelo inferior a lo requerido", "15 Alto", "Modelo reentrenado; validación médica por imagen; la IA solo prioriza", "En seguimiento"],
+    ["R10", "Falsos negativos que retrasen un caso urgente", "15 Alto", "Umbral que privilegia sensibilidad; escalamiento por BI-RADS; revisión médica obligatoria", "En seguimiento"],
+    ["R11", "Acceso no autorizado o filtración de datos", "15 Alto", "Control de acceso, cifrado, bitácora y rotación de credenciales", "En seguimiento"],
+    ["R15", "Métricas optimistas por división de datos por imagen", "16 Alto", "Reentrenamiento con división por paciente", "Mitigado parcialmente"],
+    ["R12", "Falta de compromiso formal de la institución", "12 Medio", "Hito de confirmación al 31-10 no cumplido", "Materializado"],
+    ["R14", "Retraso en la firma del SLA", "9 Medio", "Piloto condicionado", "Materializado"],
+    ["R18", "Dependencia de un equipo personal para la inferencia", "Por valorar", "Proveedor simulado identificado; respaldo en AWS por crear", "Abierto"],
+], size=17, alto=0.95, negrita_col0=True, alinear={2: PP_ALIGN.CENTER})
+pie(s, "Fuente: Informe Final, Tabla 69 (selección: riesgos de nivel alto, materializados y abiertos). Nivel = probabilidad × impacto.")
+nota(s, "Los riesgos altos son los del modelo, los falsos negativos y la seguridad de los datos. Se materializaron la falta de compromiso "
+     "formal de la institución y el retraso del SLA.")
+
+s = nueva("Respaldo", "Carta Gantt: línea base y ejecución")
+figura(s, FIG + "cap15_gantt_estado.png", X0, Y0, W0, 9.6,
+       "Figura 15. Carta Gantt con línea base, ejecución, responsables e hitos (corte 23-11-2026)", "Fuente: Informe Final.")
+nota(s, "El desarrollo se cerró dentro del plazo académico, con un desfase de 11 días en el Sprint 7. Los hitos que dependían de una "
+     "institución de salud, el acuerdo de servicio y el piloto, no se concretaron.")
 
 s = nueva("Respaldo", "Síntesis de factibilidad")
 tabla(s, X0, Y0, [3.2, 11.0, 3.8, 5.66], [
