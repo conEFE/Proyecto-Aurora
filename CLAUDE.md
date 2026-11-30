@@ -18,7 +18,7 @@ Plataforma web de apoyo a la **detección temprana y priorización (triage)** de
 - **Informe Final y presentación (rama `claude/bold-maxwell-13fkwp`, 27-11-2026):** maestro **1.8-rc** en
   `docs/informe_final/` (traspaso: `HANDOFF_ITERACION_19.md`; diagramas de AWS por actualizar: `HANDOFF_DIAGRAMAS_AWS.md`; lo que falta y cómo completarlo:
   `trabajo/PENDIENTES_EQUIPO.md` + `trabajo/pendientes_equipo.json` + `herramientas/completar_pendientes.sh`).
-  Presentación de defensa (16 + 12 diapositivas, estética de la U2): `docs/informe_final/presentacion/`
+  Presentación de defensa (17 + 11 diapositivas, formal, marco de la plantilla INACAP): `docs/informe_final/presentacion/`
   (traspaso: `HANDOFF_PRESENTACION.md`). Versión **2.12.0** (optimización de consultas y respaldo del modelo) fusionada en
   `main` el 27-11-2026 junto con el informe, **sin desplegar**: la demo sigue en 2.11.0.
 - **Instalación (27-11-2026, misma rama):** instalador local de prueba para Windows (`deploy/instalador-windows/`,

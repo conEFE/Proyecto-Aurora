@@ -1,7 +1,7 @@
 # Handoff — Presentación de defensa del Informe Final (Proyecto Aurora)
 
 **Fecha:** 27-11-2026 · **Rama:** `claude/bold-maxwell-13fkwp` · **Archivo vigente:** `Presentacion_Aurora_Informe_Final.pptx`
-(28 diapositivas: 16 principales + 12 de respaldo). Lee este documento antes de tocar la presentación.
+(28 diapositivas: 17 principales + 11 de respaldo; versión formal del 30-11-2026). Lee este documento antes de tocar la presentación.
 
 ## 1. Qué se pidió
 
@@ -25,68 +25,52 @@
   objetivos general y específicos; justificación de la metodología; KPI y SLA; plan de pruebas y aseguramiento de
   calidad; plan de implementación y puesta en marcha.
 
-## 2. Estructura actual
+## 2. Estructura actual (versión formal, 30-11-2026)
 
-| # | Tema de la pauta | Diapositiva | Base en la plantilla |
+Pedido del usuario: que no parezca «hecha por Claude»: mantener el formato INACAP, formal y ceñida al informe. Se usa
+**solo el marco de la plantilla** (portada, diseño «2_Contenido» con barras, logo y pie, y cierre). El contenido es
+texto en párrafos o viñetas simples, tablas y figuras con la **numeración y la fuente del informe**. Se eliminaron las
+tarjetas con íconos, los títulos en mayúsculas, las cifras gigantes, las flechas entre recuadros y la frase roja de
+remate en cada diapositiva.
+
+| # | Pauta | Diapositiva | Fuente en el informe |
 |---|---|---|---|
-| 1 | — | Portada («Informe final») | slide1 |
-| 2 | Problema | Identificación del problema (necesidad, impacto, solución) | slide25 (3 tarjetas) |
-| 3 | Problema | Soluciones existentes y diferenciación (Tabla 6 del informe) | slide22 (tabla) |
-| 4 | CANVAS | Modelo de negocio CANVAS (9 bloques dibujados; 5 destacados) | slide25 vaciada |
-| 5 | Tecnologías | Tecnologías seleccionadas | slide24 |
-| 6 | Evaluación | Cuantitativa (AHP) + cualitativa (FastAPI vs. Django REST) | slide22 |
-| 7 | Casos de uso | Diagrama, 4 roles, cadena CU06→CU09, RF por CU | slide30 |
-| 8 | Casos de uso | Tabla: caso de uso, qué hace, actor, requerimiento | slide22 (tabla) |
-| 9 | Arquitectura | Arquitectura de la solución (por capas) | slide35 |
-| 10 | Infraestructura | Infraestructura desplegada en AWS (diagrama cloud) | slide34 |
-| 11 | Factibilidad económica | VAN, TIR, recuperación, flujo, costo del prototipo | slide46 |
-| 12 | Factibilidad económica | Mercado, clientes proyectados y sensibilidad | slide47 |
-| 13 | Demostración | Guion en 3 pasos con sus casos de uso | slide26 |
-| 14 | Demostración | Pantallas principales (respaldo si falla la demo en vivo) | slide48 |
-| 15–16 | — | Conclusiones · Gracias | slide49 · slide19 |
-| 17 | — | Separador «Diapositivas de respaldo» | slide19 |
-| 18–28 | Respaldo | Requerimientos · Objetivos · Metodología · KPI · SLA · Plan de pruebas · Rendimiento · Implementación · Mantención · Componente de IA · Factibilidad en 5 dimensiones | slide21, 39, 23, 37, 38, 39, 46, 41, 43, 21, 25 |
+| 1 | — | Portada «Informe final» | — |
+| 2–3 | Problema | Identificación del problema · Soluciones existentes y diferenciación | Cap. II · Tabla 6 |
+| 4 | CANVAS | Modelo de negocio CANVAS (tabla de 9 bloques) | Cap. IV y XIV (Tablas 40, 57, 58, 62) |
+| 5–6 | Tecnologías | Tecnologías seleccionadas · Evaluación cuantitativa y cualitativa | Tablas 20, 24, 25 y 26 |
+| 7–8 | Casos de uso | Figura 8 con actores · Casos de uso y requerimientos | Figura 8; Tablas 4, 29 y 50 |
+| 9–10 | Arquitectura | Figura 13 · Figura 12 (infraestructura en AWS) | Cap. X |
+| 11–12 | Factibilidad | Costo, VAN, TIR y flujo (gráfico nativo) · Demanda y sensibilidad | Tablas 57, 58, 61, 62 y 63 |
+| 13–15 | Demostración | Guion por rol y casos de uso · Pantallas (Figuras 17, 18, 21 y 24) | Anexo de capturas |
+| 16 | — | Conclusiones y recomendaciones principales | Cap. XVI |
+| 17 | — | Gracias | — |
+| 18–28 | Respaldo | Separador · Requerimientos · Objetivos · Metodología · KPI · SLA · Pruebas · Rendimiento · Implementación y continuidad · Componente de IA · Síntesis de factibilidad | Tablas 1, 4, 5, 8, 38, 40–44, 47, 48, 52, 56 y 64; Figura 14 |
 
-Las notas del orador tienen el guion y el tiempo de cada diapositiva: el bloque principal suma ≈ 9 min sin la demo en vivo.
-
-## 3. Cómo se genera (reproducible)
-
-Desde esta carpeta:
+## 3. Cómo se genera
 
 ```bash
-python3 preparar_base.py
 python3 generar_presentacion.py
 ```
 
-- `preparar_base.py`: arma `base.pptx` desde `plantilla_u2.pptx` (duplica, ordena y limpia diapositivas). Usa
-  `add_slide.py` y `clean.py` de la skill **pptx** de Claude (se buscan en `~/.claude/skills`).
-- `generar_presentacion.py` (+ `lib_presentacion.py`): rellena cada diapositiva por `shape_id`, conservando el formato
-  de la plantilla. Helpers: `set_text` (un párrafo por elemento, con el estilo del párrafo original), `put_image`,
-  `move`, `delete`, `card` (tarjetas del CANVAS), `reshape_table` (tablas con el estilo de la plantilla), `notes`.
-- Imágenes: `../figuras/` (arquitectura, cloud, casos de uso) y `cap_*.png` (capturas recortadas al formato 9,3 × 4,18).
-- Validación: `python3 <skill pptx>/scripts/office/validate.py Presentacion_Aurora_Informe_Final.pptx --original plantilla_u2.pptx`.
-- Revisión visual: convertir a PDF con `scripts/office/soffice.py` y mirar cada diapositiva (texto cortado, superposiciones,
-  fechas partidas en dos líneas). La plantilla es de 26,67 × 15 in: los tamaños en puntos se ven la mitad de grandes
-  que en una diapositiva estándar (cuerpo mínimo ≈ 22 pt).
-- Para cambiar una diapositiva: editar su bloque en `generar_presentacion.py` (el índice `SL[n]` es la posición en la
-  presentación, desde 0) y volver a generar. Para agregar una, duplicar su base en `preparar_base.py` (las copias
-  nuevas toman el siguiente número libre, `slide58`…) y agregarla a `ORDER`.
+Un solo script: abre `plantilla_u2.pptx`, deja la portada y el cierre, crea las diapositivas con el diseño
+«2_Contenido» y las rellena con `nueva`, `texto` (párrafos, viñetas `("•", …)` y subtítulos `("h", …)`), `tabla`
+(encabezado rojo `C00000`, filas alternas blanco y `F2F2F2`), `figura` (leyenda y fuente del informe) y `pie`.
+Figuras desde `../figuras/` (incluidas las capturas `capturas_2.10.2/` y `capturas_2.11.0/`). Validación con
+`scripts/office/validate.py` de la skill pptx y revisión visual convirtiendo a PDF con LibreOffice. La plantilla mide
+26,67 × 15 in: los puntos se ven la mitad de grandes que en una diapositiva estándar (cuerpo 20–24 pt).
 
 ## 4. Decisiones y cuidados
 
-- **Todo dato sale del Informe Final 1.7-rc** (no de la U2). Diferencias ya corregidas respecto de la U2: costo del
-  prototipo **$47.074.638** (la U2 decía $48.903.000); 340 pruebas; versión 2.11.0 desplegada; infraestructura real
-  (us-east-2, sin Cloudflare ni Multi-AZ); K5 = exactitud ≥ 0,85 con ≥ 30 imágenes; Nueva Clínica Cordillera es
-  **institución de referencia sin acuerdo formal** (no cliente); el «equilibrio de 8,0 clientes» de la U2 no está en el
-  informe y se reemplazó por la penetración de la Tabla 54.
-- **El informe no tiene un CANVAS.** Se armó con sus datos (cap. XIV: mercado, precio, clientes, costos; cap. IV:
-  diferenciación). Actividades, recursos, relación y canales son derivados: **el equipo debe revisarlos**. Ofrecer
-  agregarlo al informe si la comisión lo espera.
-- Rendimiento: se dice abiertamente que la meta de 3 s con 100 usuarios no se cumple en AWS con la 2.10.2 y que la
-  2.12.0 la cumple en local; falta repetir PC-01 en AWS. Si se repite antes de la defensa, actualizar la diapositiva 24
-  y las conclusiones.
-- No inventar datos; no presentar la IA como validada; los roles del equipo son los de la U2 (Francisca Neira jefa de
-  proyecto) salvo que el equipo diga otra cosa.
+- **Todo dato sale del Informe Final (1.8-rc)** y cada diapositiva cita su tabla o figura. Si el informe cambia
+  (pendientes del equipo, PC-01 con la 2.12.0, diagramas de AWS), actualizar el script y regenerar.
+- **El informe no tiene un CANVAS**: se armó con sus datos (cap. IV y XIV) y se rotula «Elaboración propia a partir
+  de los capítulos IV y XIV». Actividades, recursos, relación y canales son derivados: **el equipo debe revisarlos**.
+- Las cifras de GLOBOCAN y los plazos GES (diapositiva 2) tienen en el informe la marca «[FALTA INFORMACIÓN…]»:
+  completar la referencia antes de la defensa.
+- Rendimiento: se dice que la meta de 3 s con 100 usuarios no se cumple en AWS (2.10.2) y que la 2.12.0 solo se midió
+  en local.
+- No presentar la IA como validada; el piloto y el acuerdo con una institución no se concretaron.
 
 ## 5. Pendiente / ideas para seguir
 
@@ -101,5 +85,5 @@ python3 generar_presentacion.py
 
 - 1.ª versión (26-11): 13 diapositivas temáticas; reemplazada.
 - 2.ª versión (26-11): según la pauta, 12 + 13 de respaldo.
-- 3.ª versión (26-11, vigente): más de una diapositiva por tema donde corresponde (diferenciación, tabla de casos de
-  uso, arquitectura por capas, mercado y sensibilidad): 16 + 12.
+- 3.ª versión (26-11): más de una diapositiva por tema donde corresponde: 16 + 12.
+- 4.ª versión (30-11, vigente): formal, solo el marco de la plantilla, contenido en tablas y figuras del informe: 17 + 11.
