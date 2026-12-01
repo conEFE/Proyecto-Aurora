@@ -254,36 +254,76 @@ nota(s, "(30 s) La interfaz está hecha en React con TypeScript, la API en FastA
      "PostgreSQL sobre Amazon RDS, con las imágenes cifradas en S3. El análisis automatizado usa PyTorch y YOLO como prototipo. "
      "Se despliega con contenedores Docker, Caddy para HTTPS y GitHub Actions para la integración continua.")
 
-s = nueva("Tecnologías", "Evaluación y selección tecnológica")
-texto(s, X0, Y0, 11.0, 0.6, [("h", "Evaluación cuantitativa: matriz de decisión ponderada")], after=4)
-tabla(s, X0, Y0 + 0.75, [6.8, 1.6], [
-    ["Criterio", "Peso"],
-    ["C1 Adecuación técnica", "30%"], ["C2 Dominio del equipo", "25%"], ["C3 Costo", "15%"],
-    ["C4 Seguridad y ecosistema", "15%"], ["C5 Integración y escalabilidad", "15%"],
-], size=19, alto=0.62, alinear={1: PP_ALIGN.CENTER})
-tabla(s, X0, Y0 + 5.0, [3.0, 4.6, 4.6], [
-    ["Componente", "Elegida", "Segunda"],
-    ["Frontend", "React + TypeScript (4,70)", "Angular (4,10)"],
-    ["Backend", "FastAPI (4,60)", "Django REST (4,50)"],
-    ["Base de datos", "PostgreSQL (4,75)", "MySQL (4,15)"],
-    ["Nube", "AWS (4,45)", "Azure (4,05)"],
-    ["Detección (IA)", "YOLO (4,40)", "Faster R-CNN (3,90)"],
-], size=19, alto=0.62, negrita_col0=True)
-texto(s, 14.2, Y0, 10.96, 9.5, [
-    ("h", "Evaluación cualitativa: el caso del backend"),
-    "En cuatro de los cinco componentes, la alternativa elegida supera a la segunda por al menos 0,40 puntos con cualquier "
-    "esquema de pesos. El backend es la excepción: con pesos iguales, FastAPI empata con Django REST Framework.",
-    "La elección de FastAPI se sustenta en razones cualitativas:",
-    ("•", "su modelo asíncrono permite invocar el servicio de inferencia sin bloquear la API;"),
-    ("•", "Pydantic valida los datos clínicos de entrada;"),
-    ("•", "la documentación OpenAPI automática facilita las pruebas de integración."),
-])
-pie(s, "Fuente: Informe Final, Tablas 20, 24 y 25. Puntaje de 1 a 5 con escala anclada; pesos verificados con AHP (razón de consistencia 0,013).")
-nota(s, "(45 s) Para la evaluación cuantitativa usamos una matriz de decisión ponderada con cinco criterios; los pesos se "
-     "verificaron con una comparación por pares AHP. En cuatro componentes la elegida gana con holgura. El ejemplo cualitativo es "
-     "el backend: con pesos iguales FastAPI empata con Django REST, y se eligió FastAPI por su modelo asíncrono, la validación con "
-     "Pydantic y la documentación automática. Si preguntan por la CNN: la matriz evaluó el detector (YOLO); el clasificador "
-     "ResNet18 se incorporó durante el desarrollo del modelo, tras siete intentos documentados en la sección 10.7.1.1.")
+s = nueva("Tecnologías", "Evaluación tecnológica: pesos de los criterios (AHP)")
+texto(s, X0, Y0, 12.4, 0.6, [("h", "Matriz de comparación por pares")], after=4)
+tabla(s, X0, Y0 + 0.75, [3.6, 1.0, 1.0, 1.0, 1.0, 1.0, 1.7, 1.9], [
+    ["Criterio", "C1", "C2", "C3", "C4", "C5", "Peso AHP", "Peso adoptado"],
+    ["C1 Adecuación técnica", "1", "2", "2", "2", "2", "32,6%", "30%"],
+    ["C2 Dominio del equipo", "1/2", "1", "2", "2", "2", "24,7%", "25%"],
+    ["C3 Costo", "1/2", "1/2", "1", "1", "1", "14,2%", "15%"],
+    ["C4 Seguridad y ecosistema", "1/2", "1/2", "1", "1", "1", "14,2%", "15%"],
+    ["C5 Integración y escalabilidad", "1/2", "1/2", "1", "1", "1", "14,2%", "15%"],
+], size=18, alto=0.75, negrita_col0=True, alinear={i: PP_ALIGN.CENTER for i in range(1, 8)})
+texto(s, X0, Y0 + 5.65, 12.4, 3.4, [
+    ("h", "Consistencia de los juicios"),
+    "λmáx = 5,058;  IC = (λmáx − n) ÷ (n − 1) = 0,015;  RC = IC ÷ IA = 0,015 ÷ 1,12 = 0,013.",
+    "RC es muy inferior al límite de 0,10 (Saaty, 1980): los juicios son consistentes. Los pesos se redondearon a múltiplos "
+    "de cinco para facilitar su lectura.",
+], size=19, after=6)
+texto(s, 14.6, Y0, 10.56, 9.6, [
+    ("h", "Procedimiento"),
+    "1. Se definieron cinco criterios a partir de los requerimientos no funcionales y de las restricciones del proyecto "
+    "(tres integrantes, ocho sprints).",
+    "2. Se compararon los criterios por pares: C1 levemente más importante que los demás; C2 levemente más importante que "
+    "C3, C4 y C5; estos tres, iguales entre sí.",
+    "3. El peso de cada criterio es la media geométrica normalizada de su fila.",
+    "4. Cada alternativa se puntuó de 1 a 5 con una escala anclada (por ejemplo, en C2: 1 = ningún integrante la ha usado; "
+    "5 = los tres la usaron en proyectos previos).",
+    "5. El puntaje total es la suma ponderada:",
+    ("h", "Total = 0,30·C1 + 0,25·C2 + 0,15·C3 + 0,15·C4 + 0,15·C5"),
+], size=19, after=7)
+pie(s, "Fuente: Informe Final, capítulo VII y Tablas 20 a 22.")
+nota(s, "(40 s) La selección no fue a criterio: usamos una matriz de decisión ponderada con pesos calculados por el proceso analítico "
+     "jerárquico. Comparamos los criterios de a pares; el peso es la media geométrica normalizada de cada fila. La razón de "
+     "consistencia es 0,013, muy bajo el límite de 0,10, así que los juicios son consistentes. Cada alternativa se puntuó de 1 a 5 "
+     "con una escala anclada y el total es la suma ponderada.")
+
+s = nueva("Tecnologías", "Evaluación tecnológica: matriz de decisión ponderada")
+tabla(s, X0, Y0, [3.0, 4.4, 0.95, 0.95, 0.95, 0.95, 0.95, 1.35], [
+    ["Componente", "Alternativa", "C1", "C2", "C3", "C4", "C5", "Total"],
+    ["Frontend", "React + TypeScript", "5", "5", "5", "4", "4", "4,70"],
+    ["", "Angular", "5", "2", "5", "5", "4", "4,10"],
+    ["", "Vue.js", "4", "3", "5", "4", "4", "3,90"],
+    ["Backend", "FastAPI", "5", "4", "5", "4", "5", "4,60"],
+    ["", "Django REST Framework", "5", "3", "5", "5", "5", "4,50"],
+    ["", "Node.js + Express", "4", "3", "5", "3", "2", "3,45"],
+    ["Base de datos", "PostgreSQL", "5", "4", "5", "5", "5", "4,75"],
+    ["", "MySQL", "4", "4", "5", "4", "4", "4,15"],
+    ["", "MongoDB", "3", "3", "4", "4", "4", "3,45"],
+    ["Nube", "Amazon Web Services", "5", "4", "3", "5", "5", "4,45"],
+    ["", "Microsoft Azure", "5", "3", "3", "5", "4", "4,05"],
+    ["", "Google Cloud Platform", "5", "2", "3", "5", "5", "3,95"],
+    ["Detección (IA)", "YOLO", "4", "5", "4", "4", "5", "4,40"],
+    ["", "Faster R-CNN", "4", "3", "5", "4", "4", "3,90"],
+    ["", "RetinaNet", "4", "3", "5", "4", "4", "3,90"],
+], size=16, alto=0.58, negrita_col0=True, alinear={i: PP_ALIGN.CENTER for i in range(2, 8)})
+texto(s, 15.4, Y0, 9.76, 9.6, [
+    ("h", "Ejemplo de cálculo"),
+    "React + TypeScript: 0,30·5 + 0,25·5 + 0,15·5 + 0,15·4 + 0,15·4 = 4,70.",
+    ("h", "Robustez de la elección"),
+    "Con los pesos AHP sin redondear, la elegida sigue primera en los cinco componentes. Con pesos iguales, sigue primera en "
+    "cuatro, con al menos 0,40 puntos de ventaja, y en el backend empata (Tabla 25).",
+    ("h", "Criterio cualitativo: el backend"),
+    "Con pesos iguales, FastAPI empata con Django REST Framework (4,60). Se eligió FastAPI porque su modelo asíncrono permite "
+    "invocar el servicio de inferencia sin bloquear la API, Pydantic valida los datos clínicos de entrada y la documentación "
+    "OpenAPI automática facilita las pruebas de integración.",
+], size=19, after=7)
+pie(s, "Fuente: Informe Final, Tablas 23 a 25. Puntajes de 1 a 5 con la escala anclada de la Tabla 22.")
+nota(s, "(45 s) Esta es la matriz completa: cada alternativa con su puntaje por criterio y el total ponderado. Por ejemplo, React suma "
+     "4,70. La elección es robusta: con otros esquemas de pesos la elegida sigue primera. El único empate es el backend con pesos "
+     "iguales, y ahí decidimos con un criterio cualitativo: el modelo asíncrono de FastAPI, la validación con Pydantic y la "
+     "documentación automática. Si preguntan por la CNN: la matriz evaluó el detector; el clasificador ResNet18 se incorporó "
+     "durante el desarrollo del modelo (sección 10.7.1.1).")
 
 # ================================================================ 4. CASOS DE USO
 s = nueva("Casos de uso", "Casos de uso principales")
