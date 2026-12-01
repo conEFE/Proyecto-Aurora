@@ -282,7 +282,7 @@ texto(s, 14.6, Y0, 10.56, 9.6, [
     "5. El puntaje total es la suma ponderada:",
     ("h", "Total = 0,30·C1 + 0,25·C2 + 0,15·C3 + 0,15·C4 + 0,15·C5"),
 ], size=19, after=7)
-pie(s, "Fuente: Informe Final, capítulo VII y Tablas 20 a 22.")
+pie(s, "Fuente: Informe Final, capítulo IX (9.1) y Tablas 20 a 22.")
 nota(s, "(40 s) La selección no fue a criterio: usamos una matriz de decisión ponderada con pesos calculados por el proceso analítico "
      "jerárquico. Comparamos los criterios de a pares; el peso es la media geométrica normalizada de cada fila. La razón de "
      "consistencia es 0,013, muy bajo el límite de 0,10, así que los juicios son consistentes. Cada alternativa se puntuó de 1 a 5 "
