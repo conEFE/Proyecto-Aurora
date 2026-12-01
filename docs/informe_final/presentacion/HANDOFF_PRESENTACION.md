@@ -1,7 +1,7 @@
 # Handoff — Presentación de defensa del Informe Final (Proyecto Aurora)
 
 **Fecha:** 27-11-2026 · **Rama:** `claude/bold-maxwell-13fkwp` · **Archivo vigente:** `Presentacion_Aurora_Informe_Final.pptx`
-(30 diapositivas: 14 principales + 16 de respaldo; versión formal del 30-11-2026; la demostración se hace en vivo). Lee este documento antes de tocar la presentación.
+(31 diapositivas: 15 principales + 16 de respaldo; versión formal del 30-11-2026; la demostración se hace en vivo). Lee este documento antes de tocar la presentación.
 
 ## 1. Qué se pidió
 
@@ -38,13 +38,13 @@ remate en cada diapositiva.
 | 1 | — | Portada «Informe final» | — |
 | 2–3 | Problema | Identificación del problema · Soluciones existentes y diferenciación | Cap. II · Tabla 6 |
 | 4 | CANVAS | Modelo de negocio CANVAS (tabla de 9 bloques) | Cap. IV y XIV (Tablas 40, 57, 58, 62) |
-| 5–6 | Tecnologías | Tecnologías seleccionadas · Evaluación cuantitativa y cualitativa | Tablas 20, 24, 25 y 26 |
-| 7–8 | Casos de uso | Figura 8 con actores · Casos de uso y requerimientos | Figura 8; Tablas 4, 29 y 50 |
-| 9–10 | Arquitectura | Figura 13 · Figura 12 (infraestructura en AWS) | Cap. X |
-| 11–12 | Factibilidad | Costo, VAN, TIR, flujo (gráfico nativo), supuestos y beneficio esperado (ensayo MASAI) · Demanda y sensibilidad | Cap. XIV; Tablas 57, 58, 61, 62 y 63 |
-| 13 | — | Conclusiones y recomendaciones principales | Cap. XVI |
-| 14 | — | Gracias | — |
-| 15–30 | Respaldo | Separador · Levantamiento de requerimientos · Requerimientos funcionales y no funcionales · Objetivos · Metodología · KPI · SLA · Plan de implementación: disponibilidad · continuidad · mantención (cap. XIII) · complementarias: Pruebas · Rendimiento · Componente de IA · Matriz de riesgos · Carta Gantt · Síntesis de factibilidad | Cap. III; Tablas 1, 4, 5, 8, 38, 40–44, 47, 48, 52–56, 64 y 69; Figuras 14 y 15 |
+| 5–7 | Tecnologías | Tecnologías seleccionadas · Evaluación: pesos por AHP (matriz por pares, consistencia, fórmula) · Matriz de decisión ponderada completa con ejemplo de cálculo, robustez y criterio cualitativo | Tablas 20 a 27 |
+| 8–9 | Casos de uso | Figura 8 con actores · Casos de uso y requerimientos | Figura 8; Tablas 4, 29 y 50 |
+| 10–11 | Arquitectura | Figura 13 · Figura 12 (infraestructura en AWS) | Cap. X |
+| 12–13 | Factibilidad | Costo, VAN, TIR, flujo (gráfico nativo), supuestos y beneficio esperado (ensayo MASAI) · Demanda y sensibilidad | Cap. XIV; Tablas 57, 58, 61, 62 y 63 |
+| 14 | — | Conclusiones y recomendaciones principales | Cap. XVI |
+| 15 | — | Gracias | — |
+| 16–31 | Respaldo | Separador · Levantamiento de requerimientos · Requerimientos funcionales y no funcionales · Objetivos · Metodología · KPI · SLA · Plan de implementación: disponibilidad · continuidad · mantención (cap. XIII) · complementarias: Pruebas · Rendimiento · Componente de IA · Matriz de riesgos · Carta Gantt · Síntesis de factibilidad | Cap. III; Tablas 1, 4, 5, 8, 38, 40–44, 47, 48, 52–56, 64 y 69; Figuras 14 y 15 |
 
 ## 3. Cómo se genera
 
@@ -88,4 +88,5 @@ Figuras desde `../figuras/` (incluidas las capturas `capturas_2.10.2/` y `captur
 - 4.ª versión (30-11, vigente): formal, solo el marco de la plantilla, contenido en tablas y figuras del informe. Sin
   diapositivas de demostración (se hace en vivo, pedido del equipo). Revisión diapositiva por diapositiva contra el
   informe (30-11): actores de casos de uso según la Tabla 29, beneficios en la factibilidad, levantamiento y plan de
-  implementación completos, riesgos y Gantt en el respaldo: 14 + 16.
+  implementación completos, riesgos y Gantt en el respaldo; evaluación tecnológica en dos diapositivas con el método AHP y la
+  matriz completa (01-12): 15 + 16.
