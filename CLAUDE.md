@@ -20,7 +20,8 @@ Plataforma web de apoyo a la **detección temprana y priorización (triage)** de
   `trabajo/PENDIENTES_EQUIPO.md` + `trabajo/pendientes_equipo.json` + `herramientas/completar_pendientes.sh`).
   Presentación de defensa (15 + 16 diapositivas, formal, marco de la plantilla INACAP; demostración en vivo): `docs/informe_final/presentacion/`
   (traspaso: `HANDOFF_PRESENTACION.md`). Versión **2.12.0** (optimización de consultas y respaldo del modelo) fusionada en
-  `main` el 27-11-2026 junto con el informe, **sin desplegar**: la demo sigue en 2.11.0.
+  `main` el 27-11-2026 junto con el informe, y **2.12.1** (02-12-2026: comparador de médicos para jefatura y
+  personal administrativo, ya no para el administrador), ambas **sin desplegar**: la demo sigue en 2.11.0.
 - **Instalación (27-11-2026, misma rama):** instalador local de prueba para Windows (`deploy/instalador-windows/`,
   release `instalador-windows`), plantilla de AWS para la consola (`deploy/aws-consola/`, release `aws-consola`) y
   manual de instalación (`docs/manual_instalacion/`).

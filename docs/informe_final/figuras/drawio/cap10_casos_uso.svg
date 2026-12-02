@@ -24,15 +24,15 @@
 <line x1="290.0" y1="620.0" x2="725.7" y2="576.0" stroke="#000" stroke-width="1"/>
 <line x1="290.0" y1="620.0" x2="610.2" y2="636.9" stroke="#000" stroke-width="1"/>
 <line x1="290.0" y1="620.0" x2="753.3" y2="726.9" stroke="#000" stroke-width="1"/>
-<line x1="1280.0" y1="690.0" x2="859.1" y2="185.0" stroke="#000" stroke-width="1"/>
-<line x1="1280.0" y1="690.0" x2="836.9" y2="311.5" stroke="#000" stroke-width="1"/>
-<line x1="1280.0" y1="690.0" x2="835.2" y2="431.3" stroke="#000" stroke-width="1"/>
-<line x1="1280.0" y1="690.0" x2="711.9" y2="470.1" stroke="#000" stroke-width="1"/>
-<line x1="1280.0" y1="690.0" x2="841.4" y2="583.7" stroke="#000" stroke-width="1"/>
-<line x1="1280.0" y1="690.0" x2="729.6" y2="644.9" stroke="#000" stroke-width="1"/>
-<line x1="1280.0" y1="690.0" x2="869.3" y2="733.7" stroke="#000" stroke-width="1"/>
+<line x1="1280.0" y1="630.0" x2="861.8" y2="183.9" stroke="#000" stroke-width="1"/>
+<line x1="1280.0" y1="630.0" x2="840.5" y2="309.5" stroke="#000" stroke-width="1"/>
+<line x1="1280.0" y1="630.0" x2="839.4" y2="427.7" stroke="#000" stroke-width="1"/>
+<line x1="1280.0" y1="630.0" x2="715.0" y2="466.0" stroke="#000" stroke-width="1"/>
+<line x1="1280.0" y1="630.0" x2="730.0" y2="639.0" stroke="#000" stroke-width="1"/>
+<line x1="1280.0" y1="630.0" x2="866.6" y2="726.8" stroke="#000" stroke-width="1"/>
 <line x1="1480.0" y1="770.0" x2="864.4" y2="182.8" stroke="#000" stroke-width="1"/>
 <line x1="1480.0" y1="770.0" x2="840.7" y2="309.4" stroke="#000" stroke-width="1"/>
+<line x1="1480.0" y1="770.0" x2="840.1" y2="585.9" stroke="#000" stroke-width="1"/>
 <line x1="1480.0" y1="770.0" x2="728.3" y2="649.4" stroke="#000" stroke-width="1"/>
 <line x1="1480.0" y1="770.0" x2="869.9" y2="742.7" stroke="#000" stroke-width="1"/>
 <line x1="1480.0" y1="770.0" x2="739.8" y2="807.0" stroke="#000" stroke-width="1"/>
@@ -141,8 +141,8 @@
 <text x="65" y="736" text-anchor="middle" font-size="12">Médico</text>
 <g fill="none" stroke="#000" stroke-width="1.2"><circle cx="275" cy="598" r="8" fill="#fff"/><line x1="275" y1="606" x2="275" y2="632"/><line x1="260" y1="614" x2="290" y2="614"/><line x1="275" y1="632" x2="262" y2="650"/><line x1="275" y1="632" x2="288" y2="650"/></g>
 <text x="275" y="666" text-anchor="middle" font-size="12">Jefatura y finanzas</text>
-<g fill="none" stroke="#000" stroke-width="1.2"><circle cx="1295" cy="668" r="8" fill="#fff"/><line x1="1295" y1="676" x2="1295" y2="702"/><line x1="1280" y1="684" x2="1310" y2="684"/><line x1="1295" y1="702" x2="1282" y2="720"/><line x1="1295" y1="702" x2="1308" y2="720"/></g>
-<text x="1295" y="736" text-anchor="middle" font-size="12">Administrador del sistema</text>
+<g fill="none" stroke="#000" stroke-width="1.2"><circle cx="1295" cy="608" r="8" fill="#fff"/><line x1="1295" y1="616" x2="1295" y2="642"/><line x1="1280" y1="624" x2="1310" y2="624"/><line x1="1295" y1="642" x2="1282" y2="660"/><line x1="1295" y1="642" x2="1308" y2="660"/></g>
+<text x="1295" y="676" text-anchor="middle" font-size="12">Administrador del sistema</text>
 <g fill="none" stroke="#000" stroke-width="1.2"><circle cx="1495" cy="748" r="8" fill="#fff"/><line x1="1495" y1="756" x2="1495" y2="782"/><line x1="1480" y1="764" x2="1510" y2="764"/><line x1="1495" y1="782" x2="1482" y2="800"/><line x1="1495" y1="782" x2="1508" y2="800"/></g>
 <text x="1495" y="816" text-anchor="middle" font-size="12">Personal administrativo</text>
 </svg>

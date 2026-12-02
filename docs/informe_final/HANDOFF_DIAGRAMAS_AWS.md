@@ -2,7 +2,7 @@
 
 **Fecha:** 27-11-2026 · **Rama de trabajo:** `claude/bold-maxwell-13fkwp` (idéntica a `main` al escribir esto) ·
 **Pedido del equipo:** «todos los gráficos de arquitectura están desactualizados; que se contextualice el AWS como está
-actualmente». Maestro **1.8-rc** (18c), registro **v0.27** (última sección 4.27), PDF de 197 páginas y 25 figuras.
+actualmente». Maestro **1.8-rc** (18c), registro **v0.27** (última sección 4.28), PDF de 197 páginas y 25 figuras.
 
 Lee antes: `CLAUDE.md`, `docs/ESTADO_AWS.md` (fuente principal del estado de AWS), `docs/informe_final/HANDOFF_ITERACION_19.md`
 y las secciones 4 a 6 de `HANDOFF_ITERACION_18.md` (cómo se edita el maestro).
@@ -17,7 +17,7 @@ Listo cuando:
 1. Los diagramas de la sección 3 están verificados contra AWS (sección 4) y regenerados, con su fuente `.drawio`.
 2. El maestro los incluye; el texto y las tablas que los describen dicen lo mismo (sección 5).
 3. La presentación se regeneró con ellos.
-4. DOCX validado, PDF exportado sin «Error! Reference», registro de revisiones con la sección **4.28** y
+4. DOCX validado, PDF exportado sin «Error! Reference», registro de revisiones con la sección **4.29** y
    `trabajo/ESTADO_ITERACION.md` actualizado.
 5. Commit en la rama y en `main` (ver sección 7).
 
@@ -108,7 +108,7 @@ demostración). No inventar cifras ni recursos; si un dato no está en AWS ni en
    `iter18b_diagramas.py` para imágenes, `iter18c_sin_disenos.py` para párrafos; funciones en `maestro_lib.py`).
 3. `zip -XrDqy` + `zip -d '*/'`; validar con `/mnt/skills/public/docx/scripts/office/validate.py`; exportar con
    `python3 herramientas/exportar_pdf.py <docx> trabajo/Proyecto_Aurora_Informe_Final.pdf`; buscar «Error! Reference».
-4. Registro: script `herramientas/iter19_registro.py` (modelo: `iter18c_registro.py`), sección 4.28; versión del maestro
+4. Registro: script `herramientas/iter19_registro.py` (modelo: `iter18c_registro.py`), sección 4.29; versión del maestro
    1.8-rc (19) o 1.9-rc.
 
 ## 7. Reglas

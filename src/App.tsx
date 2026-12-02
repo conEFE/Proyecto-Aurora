@@ -44,7 +44,7 @@ const SECTION_ROLES: Record<Section, Role[]> = {
   config: ['MEDICO', 'ADMIN'],
   privacy: CLINICAL,
   panel: ['ADMIN'],
-  doctors: ['JEFATURA', 'ADMIN'],
+  doctors: ['JEFATURA', 'ADMINISTRATIVO'],
   profile: ['MEDICO', 'ADMINISTRATIVO', 'ADMIN', 'JEFATURA'],
 };
 

@@ -166,8 +166,8 @@ def test_jefatura_has_no_clinical_access(client, jefatura_token):
 
 def test_compare_doctors_permissions(client, tokens, jefatura_token):
     assert client.get("/dashboard/doctors/compare", headers=auth(jefatura_token)).status_code == 200
-    assert client.get("/dashboard/doctors/compare", headers=auth(tokens["ADMIN"])).status_code == 200
-    for role in ("MEDICO", "ADMINISTRATIVO"):
+    assert client.get("/dashboard/doctors/compare", headers=auth(tokens["ADMINISTRATIVO"])).status_code == 200
+    for role in ("MEDICO", "ADMIN"):
         assert client.get("/dashboard/doctors/compare", headers=auth(tokens[role])).status_code == 403
 
 
