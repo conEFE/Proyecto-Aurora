@@ -1042,6 +1042,16 @@ finanzas** y **Personal administrativo**.
   menú del administrador.
 - Prueba `test_compare_doctors_permissions` actualizada. 340 pruebas en verde; ruff, ESLint y typecheck sin errores.
 
+## 2.12.2 — Comparador de médicos también para el administrador
+
+Pedido del equipo (03-12-2026): el comparador de médicos vuelve a estar disponible para el **administrador del sistema**
+y se mantiene para **Jefatura y finanzas** y **Personal administrativo**. Solo el MÉDICO recibe 403.
+Interfaz: la sección aparece en el menú de los tres roles. Prueba de permisos actualizada.
+
+**Buscador de la cola de triage:** busca solo por el código del caso (AUR-AAAA-NNNNNN) y con el número exacto. «23» o
+«000023» encuentran AUR-2026-000023, pero ya no AUR-2026-000123 ni AUR-2026-000230; el código completo encuentra ese
+caso y un texto que empieza con «AUR-» se completa por prefijo mientras se escribe. Otros textos no encuentran nada.
+
 ---
 
 ## Pendiente para S8 (no implementado, según la regla 2)

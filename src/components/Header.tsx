@@ -57,6 +57,7 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'config', label: 'Parámetros', icon: SlidersHorizontal, roles: ['MEDICO', 'ADMIN'] },
   { id: 'privacy', label: 'Privacidad', icon: ShieldCheck, roles: CLINICAL },
   { id: 'panel', label: 'Administración', icon: Settings, roles: ['ADMIN'] },
+  { id: 'doctors', label: 'Comparador de médicos', icon: Scale, roles: ['ADMIN'] },
   { id: 'profile', label: 'Mi perfil', icon: UserRound, roles: ['MEDICO', 'ADMINISTRATIVO', 'ADMIN', 'JEFATURA'] },
 ];
 
