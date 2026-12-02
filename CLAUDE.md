@@ -2,9 +2,9 @@
 
 Plataforma web de apoyo a la **detección temprana y priorización (triage)** de casos sospechosos de cáncer de mama. Es un proyecto de título (INACAP). La plataforma **apoya, no reemplaza**, el criterio médico.
 
-## Estado actual (27-11-2026)
+## Estado actual (02-12-2026)
 - **`main` desplegado en AWS** (us-east-2, plan gratuito): https://demo.auroracare.cl (también https://13-184-207-158.sslip.io).
-  Versión **2.11.0** (25-11-2026): rol «Jefatura y finanzas» con comparador de médicos, ficha del médico con nombre,
+  Versión **2.12.1** desplegada el 02-12-2026 (ver más abajo); la 2.11.0 (25-11-2026) agregó el rol «Jefatura y finanzas» con comparador de médicos, ficha del médico con nombre,
   apellidos y especialidad, y activación de cuentas por link de correo (`EMAIL_PROVIDER=console` en la demo: el link
   queda en el log del backend). La 2.10.1 y la 2.10.2 corrigieron el bloqueo bajo carga. Detalle en `docs/CHANGELOG_SPRINTS.md`.
 - Estado del despliegue, recursos, comandos de operación y **plan para continuar**: **`docs/ESTADO_AWS.md`**.
@@ -21,7 +21,7 @@ Plataforma web de apoyo a la **detección temprana y priorización (triage)** de
   Presentación de defensa (15 + 16 diapositivas, formal, marco de la plantilla INACAP; demostración en vivo): `docs/informe_final/presentacion/`
   (traspaso: `HANDOFF_PRESENTACION.md`). Versión **2.12.0** (optimización de consultas y respaldo del modelo) fusionada en
   `main` el 27-11-2026 junto con el informe, y **2.12.1** (02-12-2026: comparador de médicos para jefatura y
-  personal administrativo, ya no para el administrador), ambas **sin desplegar**: la demo sigue en 2.11.0.
+  personal administrativo, ya no para el administrador), **desplegada la 2.12.1 el 02-12-2026** (falta repetir PC-01 en AWS y activar el correo por SMTP).
 - **Instalación (27-11-2026, misma rama):** instalador local de prueba para Windows (`deploy/instalador-windows/`,
   release `instalador-windows`), plantilla de AWS para la consola (`deploy/aws-consola/`, release `aws-consola`) y
   manual de instalación (`docs/manual_instalacion/`).

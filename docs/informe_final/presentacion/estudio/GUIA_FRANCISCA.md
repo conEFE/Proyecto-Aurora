@@ -325,7 +325,7 @@ soporte de lunes a viernes de 08:00 a 20:00 y mantenimiento los domingos de 02:0
 - **Pruebas (cap. XII):** 340 de 340 aprobadas, 97% de cobertura (servicios 94,5%), 0 hallazgos de análisis estático,
   escaneo OWASP ZAP sin riesgos altos.
 - **Rendimiento:** en AWS la meta de 3 s se cumple hasta 25 usuarios; con 100, p95 de 14.979 ms y 0 errores. La 2.12.0
-  pasó de 23,4 a 94,6 solicitudes por segundo en local (p95 de 2.532 ms con 100); **falta medirla en AWS**.
+  pasó de 23,4 a 94,6 solicitudes por segundo en local (p95 de 2.532 ms con 100); está desplegada desde el 02-12-2026 (2.12.1), pero **falta medirla en AWS**.
 - **IA (10.7.1):** CNN ResNet18 (probabilidad) + YOLO11s (masas). Con división por paciente: AUC 0,838, sensibilidad 0,849
   y especificidad 0,641 con umbral 0,35. Sin validación clínica.
 - **Riesgos (Tabla 69):** altos: R4 desempeño del modelo, R10 falsos negativos, R11 filtración de datos, R15 métricas

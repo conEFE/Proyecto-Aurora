@@ -493,7 +493,7 @@ texto(s, X0, Y0, W0, 9.6, [
 ], size=23, after=10)
 nota(s, "(40 s) El objetivo general se cumplió en desarrollo y evaluación técnica, sin acreditar evaluación clínica. Las limitaciones "
      "principales son la falta de validación clínica del modelo y de un piloto con una institución. Recomendamos validar el modelo, "
-     "repetir la prueba de carga con la versión 2.12.0 y formalizar un piloto.")
+     "repetir la prueba de carga con la versión desplegada y formalizar un piloto.")
 
 # ================================================================ RESPALDO
 sep = nueva("Respaldo", "Diapositivas de respaldo")
@@ -717,7 +717,7 @@ texto(s, X0, Y0 + 8.0, 15.4, 0.6, ["Entorno local, antes y después de la optimi
 texto(s, 18.2, Y0, 6.96, 9.0, [
     "Con 100 usuarios, el entorno de demostración responde sin errores, pero con un percentil 95 de 15 s; la meta de 3 s se "
     "cumple hasta 25 usuarios.",
-    "La versión 2.12.0 cuadruplicó la capacidad de un proceso en la medición local. Falta desplegarla y repetir PC-01 en AWS.",
+    "La versión 2.12.0 cuadruplicó la capacidad de un proceso en la medición local. Se desplegó el 02-12-2026 (2.12.1); falta repetir PC-01 en AWS.",
 ], size=20)
 nota(s, "La prueba de carga detectó dos bloqueos, corregidos en las versiones 2.10.1 y 2.10.2. En AWS la meta se cumple hasta 25 "
      "usuarios. La 2.12.0 cuadruplicó la capacidad en local; falta medirla en AWS.")
