@@ -37,12 +37,17 @@ function reasonOf(i: QueueItem): Reason {
   return i.escalation_rule === 'R_BIRADS' || i.escalation_rule === 'R_SINTOMA' ? i.escalation_rule : 'puntaje';
 }
 
-/** «23», «000023» o «AUR-2026-000023» encuentran el mismo caso. */
+/**
+ * Búsqueda solo por el código del caso (AUR-AAAA-NNNNNN), con el número exacto:
+ * «23» y «000023» encuentran AUR-2026-000023, pero no 000123 ni 000230;
+ * «AUR-2026-000023» encuentra ese código; «AUR-2026-0000» se completa por prefijo mientras se escribe.
+ */
 function matchesCode(code: string, term: string): boolean {
   const t = term.trim().toUpperCase();
   if (!t) return true;
-  if (/^\d+$/.test(t)) return code.split('-').pop()!.includes(t);
-  return code.includes(t);
+  if (/^\d+$/.test(t)) return Number(code.split('-').pop()) === Number(t);
+  if (t.startsWith('AUR')) return code.startsWith(t);
+  return false;
 }
 
 export default function TriageQueue({ me, onOpenCase }: TriageQueueProps) {
@@ -137,9 +142,9 @@ export default function TriageQueue({ me, onOpenCase }: TriageQueueProps) {
               </select>
             </>
           )}
-          <label htmlFor="q-search" className="sr-only">Buscar por código o número de caso</label>
-          <input id="q-search" type="search" inputMode="search" className={cn(inputClass, 'h-9 w-56')}
-            placeholder="Código o número (p. ej. 23)" value={term} onChange={(e) => setParam('q', e.target.value || null)} />
+          <label htmlFor="q-search" className="sr-only">Buscar por número o código de caso (AUR-AAAA-NNNNNN)</label>
+          <input id="q-search" type="search" inputMode="search" className={cn(inputClass, 'h-9 w-72')}
+            placeholder="N.º de caso (p. ej. 23 o AUR-2026-000023)" value={term} onChange={(e) => setParam('q', e.target.value || null)} />
           {narrowed && (
             <button className={cn(ghostButton, 'h-9 px-2')} onClick={() => setParams(filter === 'TODOS' ? {} : { nivel: filter }, { replace: true })}>
               <X aria-hidden className="w-4 h-4" /> Limpiar

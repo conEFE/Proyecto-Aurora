@@ -496,7 +496,7 @@ class ApiClient {
     return this.request<Reviewer[]>('/dashboard/reviewers');
   }
 
-  /** Comparador de médicos (jefatura y personal administrativo). Sin ids, todos los médicos activos. */
+  /** Comparador de médicos (jefatura, personal administrativo y administrador). Sin ids, todos los médicos activos. */
   async compareDoctors(filters: { ids?: number[]; specialty?: string; from?: string; to?: string } = {}) {
     const params = new URLSearchParams();
     filters.ids?.forEach((id) => params.append('ids', String(id)));

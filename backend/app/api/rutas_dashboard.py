@@ -19,8 +19,9 @@ from app.services import dashboard_service
 router = APIRouter()
 all_roles = require_roles(UserRole.ADMIN, UserRole.MEDICO, UserRole.ADMINISTRATIVO, UserRole.JEFATURA)
 clinical_roles = require_roles(UserRole.ADMIN, UserRole.MEDICO)
-# Comparador de médicos: información de gestión del desempeño, para la jefatura y el personal administrativo
-management = require_roles(UserRole.JEFATURA, UserRole.ADMINISTRATIVO)
+# Comparador de médicos: información de gestión del desempeño, para la jefatura, el personal administrativo y el
+# administrador del sistema (no para los médicos)
+management = require_roles(UserRole.JEFATURA, UserRole.ADMINISTRATIVO, UserRole.ADMIN)
 
 
 @router.get("/model-performance", response_model=ModelPerformanceReport)
@@ -82,7 +83,7 @@ def compare_doctors(
     _: User = Depends(management),
     db: Session = Depends(get_db),
 ):
-    """Comparador de médicos (jefatura y finanzas, personal administrativo): revisiones, firmas, cierres, tiempos, carga y concordancia."""
+    """Comparador de médicos (jefatura y finanzas, personal administrativo y administrador): revisiones, firmas, cierres, tiempos, carga y concordancia."""
     return dashboard_service.compare_doctors(
         db, ids, specialty, date_from, date_to, alta_pending_hours, include_inactive
     )
