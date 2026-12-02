@@ -1031,6 +1031,17 @@ No reemplaza a PC-01 en AWS: hay que repetirla en el entorno de demostración (s
 - Pruebas: `test_query_counts.py` (el número de consultas no crece con las filas; falla con la 2.11.0) y cinco
   pruebas del respaldo en `test_inference_model.py`. 340 pruebas.
 
+## 2.12.1 — Comparador de médicos para jefatura y personal administrativo
+
+Pedido del equipo (02-12-2026): el comparador de médicos sale del administrador del sistema y queda para **Jefatura y
+finanzas** y **Personal administrativo**.
+
+- `GET /dashboard/doctors/compare`: roles `JEFATURA` y `ADMINISTRATIVO` (antes `JEFATURA` y `ADMIN`). El ADMIN y el
+  MÉDICO reciben 403.
+- Interfaz: la sección «Comparador de médicos» aparece en el menú de jefatura y de personal administrativo; se quitó del
+  menú del administrador.
+- Prueba `test_compare_doctors_permissions` actualizada. 340 pruebas en verde; ruff, ESLint y typecheck sin errores.
+
 ---
 
 ## Pendiente para S8 (no implementado, según la regla 2)
