@@ -135,9 +135,9 @@ for key, marca in MARCAS.items():
 dep = ((cfg.get("despliegue_2_12_0") or {}).get("fecha") or "").strip()
 if dep:
     swap("La versión publicada en el entorno de demostración es la 2.11.0, desplegada el 25-11-2026, que agrega el rol de jefatura y finanzas, el comparador de médicos, la especialidad del médico y la activación de cuentas por correo; la precedieron la 2.10.1 y la 2.10.2 (24-11-2026), que corrigen los dos bloqueos bajo carga descritos en el capítulo XII. La versión 2.12.0, con la optimización de consultas y el servicio de inferencia de respaldo, está terminada y probada; su despliegue queda pendiente.",
-         "La versión publicada en el entorno de demostración es la 2.12.0, desplegada el %s, que optimiza las consultas de las listas y del dashboard y agrega el servicio de inferencia de respaldo. La precedieron la 2.11.0 (25-11-2026), con el rol de jefatura y finanzas, el comparador de médicos, la especialidad del médico y la activación de cuentas por correo, y la 2.10.1 y la 2.10.2 (24-11-2026), que corrigen los dos bloqueos bajo carga descritos en el capítulo XII." % dep,
-         "XIII: versión publicada 2.12.0")
-    swap("prototipo desplegado (versión 2.11.0);", "prototipo desplegado (versión 2.12.0);", "XIV: versión desplegada en la factibilidad técnica")
+         "La versión publicada en el entorno de demostración es la 2.12.1, desplegada el %s. Incluye la 2.12.0, que optimiza las consultas de las listas y del dashboard y agrega el servicio de inferencia de respaldo, y deja el comparador de médicos a la jefatura y al personal administrativo. La precedieron la 2.11.0 (25-11-2026), con el rol de jefatura y finanzas, el comparador de médicos, la especialidad del médico y la activación de cuentas por correo, y la 2.10.1 y la 2.10.2 (24-11-2026), que corrigen los dos bloqueos bajo carga descritos en el capítulo XII." % dep,
+         "XIII: versión publicada 2.12.1")
+    swap("prototipo desplegado (versión 2.11.0);", "prototipo desplegado (versión 2.12.1);", "XIV: versión desplegada en la factibilidad técnica")
 else:
     missing("Fecha de despliegue de la 2.12.0")
 

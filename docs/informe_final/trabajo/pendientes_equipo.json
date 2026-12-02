@@ -31,8 +31,8 @@
     }
   },
   "despliegue_2_12_0": {
-    "_nota": "Fecha en que se desplegó la versión 2.12.0 en demo.auroracare.cl (formato DD-MM-AAAA).",
-    "fecha": ""
+    "_nota": "Fecha en que se desplegó la versión 2.12.0 (o una posterior que la incluya, como la 2.12.1) en demo.auroracare.cl (formato DD-MM-AAAA).",
+    "fecha": "02-12-2026"
   },
   "pc01_aws_2_12_0": {
     "_nota": "Resultados de repetir PC-01 en el entorno de demostración con la 2.12.0 (backend/scripts/load_test.py sobre una copia de la base; método en evidencias/rendimiento_aws_2026-11-24/README.md). Copie los valores del bloque \"total\" de cada JSON. La fila de 100 usuarios es obligatoria: decide si PC-01 se aprueba (p95 <= 3000 ms). Guarde los JSON en evidencias/rendimiento_aws_<fecha>/.",

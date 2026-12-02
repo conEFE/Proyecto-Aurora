@@ -1,6 +1,6 @@
 # Estado del despliegue en AWS y plan para continuar
 
-Actualizado: 25-11-2026 (2.11.0, imágenes `sha-8a5e19f…`). Antes, 24-11-2026 (2.10.2, imágenes `sha-a2f4da4…`; monitoreo con alarmas). Antes, 13-11-2026: desplegada la **2.10.0** (imágenes `sha-18183f5…`, mismo código salvo el número de versión;
+Actualizado: 02-12-2026 (2.12.1, imágenes `sha-b705aa5…`). Antes, 25-11-2026 (2.11.0, imágenes `sha-8a5e19f…`). Antes, 24-11-2026 (2.10.2, imágenes `sha-a2f4da4…`; monitoreo con alarmas). Antes, 13-11-2026: desplegada la **2.10.0** (imágenes `sha-18183f5…`, mismo código salvo el número de versión;
 ver `AURORA_VERSION` en el servidor). **Modelo real conectado** (PC de Juan por Tailscale; si está apagado, IA
 simulada).
 
@@ -16,6 +16,13 @@ simulada).
 - **Prueba de restauración (hecha):** volcado diario restaurado en un esquema temporal de la RDS; 19 tablas
   coincidentes, ≈ 3 s. Repetirla igual (ver la evidencia en la rama del informe, `restauracion_2026-11-24`).
 - **ZAP (hecho):** 0 altas; COOP y CORP agregados en `deploy/Caddyfile` (imagen `sha-a2f4da4…`, desplegada).
+
+**02-12-2026: desplegada la 2.12.1** (`b705aa5`, imágenes `sha-b705aa5…`; respaldo previo
+`backups/aurora-20261202T233703Z.sql.gz`; sin migraciones). Incluye la 2.12.0 (optimización de consultas y
+`INFERENCE_BACKUP_URL`, vacía: la instancia de respaldo del modelo **no existe**) y el comparador de médicos para
+JEFATURA y ADMINISTRATIVO (ya no ADMIN). Verificado: sitio y `/api/health` en 200, comparador con 401 sin token.
+**Volver atrás:** `AURORA_VERSION=sha-8a5e19fa6eb711408f7d88fc6c7ca4eed9845565`. Pendiente: PC-01 con esta versión.
+**Correo:** sigue en modo `console` (no hay `EMAIL_PROVIDER` en `deploy/.env`); para enviarlos, ver el párrafo de la 2.11.0.
 
 **25-11-2026: desplegada la 2.11.0** (`8a5e19f`, imágenes `sha-8a5e19f…`; respaldo previo
 `backups/aurora-20261125T175152Z.sql.gz`; migración `e7f1a2b3c412` aplicada). Rol JEFATURA, comparador de médicos,
