@@ -50,7 +50,7 @@ ASOC = {
     "med": ["CU13", "CU14", "CU20", "CU01", "CU17", "CU04", "CU09", "CU05", "CU18", "CU06",
             "CU15", "CU11", "CU10", "CU16", "CU12"],
     "jef": ["CU14", "CU20", "CU19", "CU01", "CU17"],
-    "adm": ["CU14", "CU20", "CU02", "CU03", "CU01", "CU17"],
+    "adm": ["CU14", "CU20", "CU02", "CU03", "CU19", "CU01", "CU17"],
     "per": ["CU14", "CU20", "CU19", "CU01", "CU17", "CU04", "CU09", "CU05", "CU18", "CU06"],
 }
 # (origen, destino, estereotipo): la flecha va del origen al destino

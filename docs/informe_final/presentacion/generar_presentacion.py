@@ -333,7 +333,7 @@ texto(s, 12.9, Y0, 12.26, 9.6, [
     ("h", "Actores y mínimo privilegio"),
     ("•", "Personal administrativo: pacientes, casos, imágenes y comparador de médicos."),
     ("•", "Médico: cola priorizada, revisión, validación del resultado automatizado, firma y parámetros del triage."),
-    ("•", "Administrador del sistema: usuarios, roles y bitácora de auditoría."),
+    ("•", "Administrador del sistema: usuarios, roles, bitácora de auditoría y comparador de médicos."),
     ("•", "Jefatura y finanzas: indicadores agregados y comparador de médicos, sin acceso a datos clínicos."),
     ("•", "Todos los roles: inicio de sesión, cambio de contraseña y dashboard."),
     ("h", "Relación con el problema"),
@@ -357,7 +357,7 @@ tabla(s, X0, Y0, [8.3, 7.6, 5.2, 2.56], [
     ["CU10 Sobrescribir nivel · CU13 Configurar parámetros", "Ajuste con motivo y parámetros versionados", "Médico", "RF05"],
     ["CU11 Revisar caso · CU15 Validar informe de IA", "Revisión, resultado y validación por imagen", "Médico", "RF03, RF08"],
     ["CU12 Reporte PDF · CU16 Firmar reporte", "Reporte clínico con firma del médico", "Médico", "RF06"],
-    ["CU14 Dashboard · CU19 Comparar médicos", "Indicadores de gestión y desempeño", "Todos · jefatura, administrativo", "RF07"],
+    ["CU14 Dashboard · CU19 Comparar médicos", "Indicadores de gestión y desempeño", "Todos · jefatura, administrativo, administrador", "RF07"],
     ["CU18 Solicitudes de titulares de datos", "Derechos de acceso, rectificación, supresión, oposición, portabilidad y bloqueo", "Administrativo, médico", "RF09"],
 ], size=17, alto=0.72, negrita_col0=True, alinear={3: PP_ALIGN.CENTER})
 pie(s, "Fuente: Informe Final, Tablas 4 y 29. La trazabilidad hasta los casos de prueba está en la Tabla 50.")

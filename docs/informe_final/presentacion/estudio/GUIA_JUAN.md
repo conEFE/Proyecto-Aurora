@@ -111,15 +111,15 @@ traza a un requerimiento.
 | Actor | Casos de uso |
 |---|---|
 | **Todos** | CU01 Iniciar sesión · CU14 Dashboard · CU17 Cambiar contraseña · CU20 Activar cuenta por correo |
-| **Personal administrativo** | CU04 Paciente y consentimiento · CU05 Caso clínico · CU06 Exámenes e imágenes · CU09 Cola priorizada · CU18 Titulares de datos · CU19 Comparar médicos (desde la 2.12.1) |
+| **Personal administrativo** | CU04 Paciente y consentimiento · CU05 Caso clínico · CU06 Exámenes e imágenes · CU09 Cola priorizada · CU18 Titulares de datos · CU19 Comparar médicos |
 | **Médico** | CU04, CU05, CU06, CU09 y CU18, más CU10 Sobrescribir nivel · CU11 Revisar caso · CU12 Reporte PDF · CU13 Parámetros del triage · CU15 Validar informe de IA · CU16 Firmar reporte |
-| **Administrador del sistema** | CU02 Usuarios y roles · CU03 Bitácora de auditoría |
+| **Administrador del sistema** | CU02 Usuarios y roles · CU03 Bitácora de auditoría · CU19 Comparar médicos |
 | **Jefatura y finanzas** | CU19 Comparar médicos y dashboard agregado, **sin acceso a datos clínicos** |
 | **Sistema** | CU07 Analizar imagen · CU08 Calcular triage |
 
 En amarillo, en el diagrama, van **CU17 a CU20**: los casos agregados después de la Unidad 2 (CU17 se implementó en
-la versión 2.3.0, CU18 en la 2.4.0, y CU19 y CU20 en la 2.11.0). Desde la 2.12.1, el comparador de médicos (CU19) lo
-usan la jefatura y el personal administrativo, y ya no el administrador del sistema.
+la versión 2.3.0, CU18 en la 2.4.0, y CU19 y CU20 en la 2.11.0). Desde la 2.12.2, el comparador de médicos (CU19) lo
+usan la jefatura, el personal administrativo y el administrador del sistema; el médico no.
 
 ## 2.3 Relaciones del diagrama
 

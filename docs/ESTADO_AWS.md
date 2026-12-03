@@ -1,6 +1,6 @@
 # Estado del despliegue en AWS y plan para continuar
 
-Actualizado: 02-12-2026 (2.12.1, imágenes `sha-b705aa5…`). Antes, 25-11-2026 (2.11.0, imágenes `sha-8a5e19f…`). Antes, 24-11-2026 (2.10.2, imágenes `sha-a2f4da4…`; monitoreo con alarmas). Antes, 13-11-2026: desplegada la **2.10.0** (imágenes `sha-18183f5…`, mismo código salvo el número de versión;
+Actualizado: 03-12-2026 (2.12.2, imágenes `sha-b43af74…`). Antes, 02-12-2026 (2.12.1, imágenes `sha-b705aa5…`). Antes, 25-11-2026 (2.11.0, imágenes `sha-8a5e19f…`). Antes, 24-11-2026 (2.10.2, imágenes `sha-a2f4da4…`; monitoreo con alarmas). Antes, 13-11-2026: desplegada la **2.10.0** (imágenes `sha-18183f5…`, mismo código salvo el número de versión;
 ver `AURORA_VERSION` en el servidor). **Modelo real conectado** (PC de Juan por Tailscale; si está apagado, IA
 simulada).
 
@@ -16,6 +16,12 @@ simulada).
 - **Prueba de restauración (hecha):** volcado diario restaurado en un esquema temporal de la RDS; 19 tablas
   coincidentes, ≈ 3 s. Repetirla igual (ver la evidencia en la rama del informe, `restauracion_2026-11-24`).
 - **ZAP (hecho):** 0 altas; COOP y CORP agregados en `deploy/Caddyfile` (imagen `sha-a2f4da4…`, desplegada).
+
+**03-12-2026: desplegada la 2.12.2** (`b43af74`, imágenes `sha-b43af74…`; respaldo previo
+`backups/aurora-20261203T000057Z.sql.gz`; sin migraciones). Comparador de médicos para JEFATURA, ADMINISTRATIVO y ADMIN
+(solo MEDICO recibe 403) y búsqueda de la cola de triage solo por código con el número exacto. Verificado: `/api/health`
+en 200 y comparador con 401 sin token. **Volver atrás:** `AURORA_VERSION=sha-b705aa5fdedd11f7a98a7b9ded5ba5ca2f3c6695`.
+El informe no se modificó por este cambio (pedido del equipo): sigue diciendo 2.12.1.
 
 **02-12-2026: desplegada la 2.12.1** (`b705aa5`, imágenes `sha-b705aa5…`; respaldo previo
 `backups/aurora-20261202T233703Z.sql.gz`; sin migraciones). Incluye la 2.12.0 (optimización de consultas y
