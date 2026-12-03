@@ -14,7 +14,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends libglib2.0-0 li
 WORKDIR /app
 RUN pip install torch==2.6.0 torchvision==0.21.0 --index-url "$TORCH_INDEX"
 COPY requirements.txt .
-RUN pip install -r requirements.txt
+# ultralytics arrastra opencv-python (con dependencias gráficas, falla con libxcb.so.1): se quita y se deja
+# solo la versión headless, reinstalada para que su cv2 no quede pisado.
+RUN pip install -r requirements.txt \
+    && pip uninstall -y opencv-python \
+    && pip install --force-reinstall --no-deps opencv-python-headless==5.0.0.93 \
+    && python -c "import cv2; print('cv2', cv2.__version__)"
 
 COPY analyzer.py app.py preprocessing.py ./
 COPY weights ./weights
