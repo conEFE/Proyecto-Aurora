@@ -17,6 +17,10 @@ simulada).
   coincidentes, ≈ 3 s. Repetirla igual (ver la evidencia en la rama del informe, `restauracion_2026-11-24`).
 - **ZAP (hecho):** 0 altas; COOP y CORP agregados en `deploy/Caddyfile` (imagen `sha-a2f4da4…`, desplegada).
 
+**03-12-2026: correo de activación activo por SMTP (Gmail).** `EMAIL_PROVIDER=smtp`, `smtp.gmail.com:587` con STARTTLS,
+cuenta del equipo con contraseña de aplicación (la escribió Felipe en `deploy/.env`; nunca pasó por el chat). Backend
+reiniciado y prueba de inicio de sesión SMTP correcta. Los correos salen desde esa cuenta de Gmail.
+
 **03-12-2026: desplegada la 2.12.2** (`b43af74`, imágenes `sha-b43af74…`; respaldo previo
 `backups/aurora-20261203T000057Z.sql.gz`; sin migraciones). Comparador de médicos para JEFATURA, ADMINISTRATIVO y ADMIN
 (solo MEDICO recibe 403) y búsqueda de la cola de triage solo por código con el número exacto. Verificado: `/api/health`
