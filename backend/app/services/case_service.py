@@ -2,7 +2,7 @@
 
 from datetime import datetime, timezone
 
-from sqlalchemy import func, text
+from sqlalchemy import false, func, text
 from sqlalchemy.orm import Session, selectinload
 
 from app.db.models.case import Case, CaseStatus
@@ -141,10 +141,14 @@ def list_cases(
     if q and q.strip():
         term = q.strip().upper()
         if term.isdigit():
-            # Un número busca el correlativo: «23» encuentra AUR-2026-000023 (y también 000123, 000230…)
-            query = query.filter(Case.code.like(f"AUR-%-%{term}%"))
+            # Un número busca el correlativo exacto: «23» o «000023» encuentran AUR-2026-000023, no 000123 ni 000230
+            n = int(term)
+            query = query.filter(Case.code.like(f"AUR-____-{n:06d}") if n < 1_000_000 else false())
+        elif term.startswith("AUR"):
+            # Código completo o su comienzo mientras se escribe: «AUR-2026-0000»
+            query = query.filter(Case.code.like(f"{term}%"))
         else:
-            query = query.filter(Case.code.ilike(f"%{term}%"))
+            query = query.filter(false())  # solo se busca por código
     if date_from is not None:
         query = query.filter(Case.created_at >= date_from)
     if date_to is not None:

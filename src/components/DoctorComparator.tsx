@@ -191,7 +191,7 @@ export default function DoctorComparator() {
   return (
     <div className={pageClass}>
       <ListHeader
-        title="Comparador de médicos"
+        title="Comparador médico"
         actions={
           <button type="button" className={secondaryButton} disabled={!data?.doctors.length}
             onClick={() => data && exportCsv(rows, data.team, period)}>

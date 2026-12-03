@@ -52,12 +52,12 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'queue', label: 'Cola de triage', icon: ListOrdered, roles: CLINICAL },
   { id: 'patients', label: 'Pacientes', icon: Users, roles: CLINICAL },
   { id: 'cases', label: 'Casos', icon: FolderOpen, roles: CLINICAL },
-  { id: 'doctors', label: 'Comparador de médicos', icon: Scale, roles: ['JEFATURA', 'ADMINISTRATIVO'] },
+  { id: 'doctors', label: 'Comparador médico', icon: Scale, roles: ['JEFATURA', 'ADMINISTRATIVO'] },
   { id: 'dashboard', label: 'Dashboard', icon: BarChart3, roles: ['MEDICO', 'ADMINISTRATIVO', 'ADMIN', 'JEFATURA'] },
   { id: 'config', label: 'Parámetros', icon: SlidersHorizontal, roles: ['MEDICO', 'ADMIN'] },
   { id: 'privacy', label: 'Privacidad', icon: ShieldCheck, roles: CLINICAL },
   { id: 'panel', label: 'Administración', icon: Settings, roles: ['ADMIN'] },
-  { id: 'doctors', label: 'Comparador de médicos', icon: Scale, roles: ['ADMIN'] },
+  { id: 'doctors', label: 'Comparador médico', icon: Scale, roles: ['ADMIN'] },
   { id: 'profile', label: 'Mi perfil', icon: UserRound, roles: ['MEDICO', 'ADMINISTRATIVO', 'ADMIN', 'JEFATURA'] },
 ];
 

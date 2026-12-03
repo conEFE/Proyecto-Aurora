@@ -347,7 +347,7 @@ export default function CaseManagement({
         <label htmlFor="c-search" className="sr-only">Buscar por código o número de caso</label>
         <span className="relative">
           <Search aria-hidden className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" />
-          <input id="c-search" type="search" className={cn(inputClass, 'h-9 w-64 pl-9')} placeholder="Código o número (p. ej. 23)"
+          <input id="c-search" type="search" className={cn(inputClass, 'h-9 w-64 pl-9')} placeholder="N.º de caso (p. ej. 23 o AUR-2026-000023)"
             value={term} onChange={(e) => setTerm(e.target.value)} />
         </span>
         <span className="ml-2">Creados entre</span>
