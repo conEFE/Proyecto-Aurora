@@ -246,31 +246,61 @@ def cap10_infraestructura():
 # ================================================================ Arquitectura por capas
 @diagrama
 def cap10_arquitectura():
-    D = Diagram(1500, 800)
-    capas = [("Usuarios", GRIS, ["Personal\nadministrativo", "Médico", "Administrador", "Jefatura y\nfinanzas"], "Navegador web (HTTPS)"),
-             ("Presentación", AZUL, ["Aurora Web\nReact + TypeScript", "Caddy\nHTTPS y proxy /api"], "Contenedor web en EC2"),
-             ("Lógica de negocio", VERDE, ["Autenticación\ny roles", "Pacientes\ny casos", "Imágenes", "Motor de\ntriage",
-                                          "Revisión\ny firma", "Reportes y\ndashboard", "Privacidad", "Auditoría"],
-              "Contenedor backend en EC2\n(API FastAPI)"),
-             ("Análisis automatizado", MORADO, ["Proveedor de inferencia\n(principal → respaldo → simulado)",
-                                                "Servicio CNN ResNet18\n+ YOLO11s"], "PC con GPU (Tailscale);\nrespaldo en AWS planificado"),
-             ("Datos", AMARILLO, ["PostgreSQL 16\n19 tablas", "Imágenes cifradas\n(Fernet + SSE-KMS)"], "Amazon RDS · Amazon S3"),
-             ("Operación", GRIS, ["Respaldo\ndiario", "Registros y\nalarmas", "Integración\ncontinua", "DNS y\nsecretos"],
-              "CloudWatch · GitHub Actions\nRoute 53 · Secrets Manager")]
+    # El análisis automatizado y el correo son servicios externos que solo usa la lógica de negocio:
+    # van a su costado y no entre la lógica y los datos (el backend guarda el resultado de la inferencia).
+    D = Diagram(1500, 830)
     D.text(200, 15, 900, 30, "**Componentes de software**", 12)
     D.text(1140, 15, 330, 30, "**Infraestructura**", 12)
-    y = 50
-    for nombre, color, comps, infra in capas:
-        h = 105
+
+    def fila(y, h, nombre, color, comps, infra):
         D.box(30, y, 160, h, "**" + nombre + "**", color, "rect", size=12)
         D.box(200, y, 920, h, "", color, "rect")
         n = len(comps); gap = 10; w = (900 - gap * (n - 1)) / n
         for i, c in enumerate(comps):
             D.box(210 + i * (w + gap), y + 15, w, h - 30, c, "#ffffff", "rounded", size=11)
         D.box(1140, y, 330, h, infra, color, "rect", size=11)
-        if y > 50:
-            D.edge([(660, y - 18), (660, y)], end="block")
-        y += h + 18
+
+    def flecha(y):
+        D.edge([(660, y - 18), (660, y)], end="block")
+
+    y = 50
+    fila(y, 105, "Usuarios", GRIS, ["Personal\nadministrativo", "Médico", "Administrador", "Jefatura y\nfinanzas"],
+         "Navegador web (HTTPS)")
+    y += 123; flecha(y)
+    fila(y, 105, "Presentación", AZUL, ["Aurora Web\nReact + TypeScript", "Caddy\nHTTPS y proxy /api"], "Contenedor web en EC2")
+    y += 123; flecha(y)
+
+    # Lógica de negocio, con los servicios externos a su costado
+    h = 250
+    D.box(30, y, 160, h, "**Lógica de negocio**", VERDE, "rect", size=12)
+    D.box(200, y, 580, h, "", VERDE, "rect")
+    comps = [["Autenticación\ny roles", "Pacientes\ny casos", "Imágenes"],
+             ["Motor de\ntriage", "Revisión\ny firma", "Proveedor de inferencia\n(principal → respaldo\n→ simulado)"],
+             ["Reportes y\ndashboard", "Privacidad", "Auditoría"]]
+    w = (560 - 20) / 3
+    for r, fila_c in enumerate(comps):
+        for c, t in enumerate(fila_c):
+            D.box(210 + c * (w + 10), y + 15 + r * 77, w, 65, t, "#ffffff", "rounded", size=11)
+    D.text(800, y + 5, 320, 60, "Servicios externos\n(solo los usa la lógica de negocio)", 11)
+    # Análisis automatizado (recibe la imagen y devuelve el resultado; no accede a los datos)
+    D.box(830, y + 80, 290, 95, "**Análisis automatizado**", MORADO, "group", valign="top", size=12)
+    D.box(845, y + 108, 260, 55, "Servicio CNN ResNet18\n+ YOLO11s", "#ffffff", "rounded", size=11)
+    yp = y + 15 + 77 + 32
+    D.edge([(770, yp), (830, yp)], end="block", start="block")
+    # Correo de activación
+    D.box(830, y + 185, 290, 65, "**Correo**", GRIS, "group", valign="top", size=12)
+    D.box(845, y + 207, 260, 35, "SMTP: activación de cuentas", "#ffffff", "rounded", size=11)
+    D.edge([(780, y + 224), (845, y + 224)], end="block")
+    D.box(1140, y, 330, 70, "Contenedor backend en EC2\n(API FastAPI)", VERDE, "rect", size=11)
+    D.box(1140, y + 80, 330, 95, "PC con GPU (Tailscale);\nrespaldo en AWS planificado", MORADO, "rect", size=11)
+    D.box(1140, y + 185, 330, 65, "Gmail (SMTP)", GRIS, "rect", size=11)
+    y += h + 18
+    D.edge([(490, y - 18), (490, y)], end="block")
+
+    fila(y, 105, "Datos", AMARILLO, ["PostgreSQL 16\n19 tablas", "Imágenes cifradas\n(Fernet + SSE-KMS)"], "Amazon RDS · Amazon S3")
+    y += 123; flecha(y)
+    fila(y, 105, "Operación", GRIS, ["Respaldo\ndiario", "Registros y\nalarmas", "Integración\ncontinua", "DNS y\nsecretos"],
+         "CloudWatch · GitHub Actions\nRoute 53 · Secrets Manager")
     return D
 
 
