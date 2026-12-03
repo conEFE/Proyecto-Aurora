@@ -34,7 +34,7 @@ def list_cases(
     level: TriageLevel | None = None,
     patient_id: int | None = None,
     code: str | None = Query(None, max_length=20, description="Código exacto del caso (AUR-AAAA-NNNNNN)"),
-    q: str | None = Query(None, max_length=20, description="Parte del código o número del caso (p. ej. 23 o 2026-0000)"),
+    q: str | None = Query(None, max_length=20, description="Número del caso (p. ej. 23) o código AUR-AAAA-NNNNNN (o su comienzo)"),
     date_from: datetime | None = Query(None, alias="from", description="Creados desde"),
     date_to: datetime | None = Query(None, alias="to", description="Creados hasta"),
     page: int = Query(1, ge=1),

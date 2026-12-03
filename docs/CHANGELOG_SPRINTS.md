@@ -1052,6 +1052,20 @@ Interfaz: la sección aparece en el menú de los tres roles. Prueba de permisos 
 «000023» encuentran AUR-2026-000023, pero ya no AUR-2026-000123 ni AUR-2026-000230; el código completo encuentra ese
 caso y un texto que empieza con «AUR-» se completa por prefijo mientras se escribe. Otros textos no encuentran nada.
 
+## 2.12.3 — Revisión del equipo: menú, reanálisis y buscador de casos
+
+Revisión pedida por el equipo (03-12-2026):
+
+- **Menú:** la sección se llama «Comparador médico» (antes «Comparador de médicos», que no cabía en la barra lateral
+  y se salía en la vista del administrador). Revisado con capturas para ADMIN, JEFATURA, ADMINISTRATIVO y MEDICO.
+- **Reanálisis de imágenes:** el botón «Analizar con el modelo» se muestra siempre en las imágenes con resultado
+  simulado y sin validar. Si el modelo no responde, queda deshabilitado con el motivo; antes desaparecía sin aviso y
+  parecía que el reanálisis no existía. La API no cambió.
+- **Buscador de «Casos»:** igual que la cola de triage, busca solo por el código con el número exacto («23» encuentra
+  AUR-2026-000023, no 000123), el código completo o su comienzo («AUR-2026-0000»). El año u otros textos no encuentran
+  nada. Prueba `test_cases_search_only_by_code_with_exact_number`. 340 pruebas en verde.
+- **Correo de verificación:** activo por SMTP desde el 03-12-2026 (configuración del servidor, sin cambio de código).
+
 ---
 
 ## Pendiente para S8 (no implementado, según la regla 2)

@@ -142,7 +142,7 @@ function AIValidationBox({ image, readOnly, onSaved }: { image: CaseImage; readO
 }
 
 /** Reanaliza con el modelo real una imagen que quedó con el respaldo simulado (el modelo estaba apagado). */
-function RetryInference({ image, onDone }: { image: CaseImage; onDone: () => void }) {
+function RetryInference({ image, onDone, available }: { image: CaseImage; onDone: () => void; available: boolean }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const run = async () => {
@@ -155,11 +155,15 @@ function RetryInference({ image, onDone }: { image: CaseImage; onDone: () => voi
   };
   return (
     <div className="flex flex-wrap items-center gap-3 text-sm">
-      <button onClick={run} disabled={busy} className={cn(ghostButton, 'h-9 border border-input')}>
+      <button onClick={run} disabled={busy || !available} className={cn(ghostButton, 'h-9 border border-input disabled:opacity-50')}>
         {busy ? <Loader2 aria-hidden className="w-4 h-4 animate-spin" /> : <RefreshCw aria-hidden className="w-4 h-4" />}
         Analizar con el modelo
       </button>
-      <span className="text-muted-foreground">El modelo no estaba disponible cuando se subió la imagen.</span>
+      <span className="text-muted-foreground">
+        {available
+          ? 'El modelo no estaba disponible cuando se subió la imagen.'
+          : 'El modelo no responde en este momento: el botón se habilita cuando vuelva a estar disponible.'}
+      </span>
       <ErrorMessage className="w-full">{error}</ErrorMessage>
     </div>
   );
@@ -261,7 +265,7 @@ function Viewer({
   const [showBoxes, setShowBoxes] = useState(true);
   // Las cajas se muestran siempre (también si la CNN no supera el umbral): YOLO marca masas aparte
   const detections = image.inference?.detections ?? [];
-  const canRetry = modelAvailable && !readOnly && !!image.inference?.is_simulated && !image.validation;
+  const canRetry = !readOnly && !!image.inference?.is_simulated && !image.validation;
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -306,7 +310,7 @@ function Viewer({
           {image.inference ? (
             <>
               <InferenceCard result={image.inference} />
-              {canRetry && <RetryInference image={image} onDone={onChanged} />}
+              {canRetry && <RetryInference image={image} onDone={onChanged} available={modelAvailable} />}
               <AIValidationBox key={`${image.id}-${image.validation?.verdict ?? 'none'}`} image={image} readOnly={readOnly} onSaved={onChanged} />
             </>
           ) : (

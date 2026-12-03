@@ -17,17 +17,20 @@ def _codes(r):
 # --- Casos -----------------------------------------------------------------------
 
 
-def test_cases_search_by_partial_code_and_number(client, tokens):
+def test_cases_search_only_by_code_with_exact_number(client, tokens):
     h = auth(tokens["ADMINISTRATIVO"])
     created = [create_case(client, h)["code"] for _ in range(3)]
     target = created[1]
     number = str(int(target.rsplit("-", 1)[1]))  # «000002» → «2»
+    year = target.split("-")[1]
 
     assert _codes(client.get(f"/cases?q={target[-6:]}", headers=h)) == {target}
-    assert target in _codes(client.get(f"/cases?q={number}", headers=h))
+    assert _codes(client.get(f"/cases?q={number}", headers=h)) == {target}  # exacto, no por contener el dígito
     assert _codes(client.get(f"/cases?q={target.lower()}", headers=h)) == {target}
     assert _codes(client.get("/cases?q=AUR", headers=h)) == set(created)
+    assert _codes(client.get(f"/cases?q={year}", headers=h)) == set()  # el año no es el número del caso
     assert _codes(client.get("/cases?q=999999", headers=h)) == set()
+    assert _codes(client.get("/cases?q=abc", headers=h)) == set()
 
 
 def test_cases_filter_by_creation_date(client, tokens, db):

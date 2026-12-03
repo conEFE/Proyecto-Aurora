@@ -57,7 +57,7 @@ const TITLES: Record<Section, string> = {
   config: 'Parámetros',
   privacy: 'Privacidad',
   panel: 'Administración',
-  doctors: 'Comparador de médicos',
+  doctors: 'Comparador médico',
   profile: 'Mi perfil',
 };
 
