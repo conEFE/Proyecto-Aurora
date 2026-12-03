@@ -1,6 +1,6 @@
 # Estado del despliegue en AWS y plan para continuar
 
-Actualizado: 03-12-2026 (2.12.2, imágenes `sha-b43af74…`). Antes, 02-12-2026 (2.12.1, imágenes `sha-b705aa5…`). Antes, 25-11-2026 (2.11.0, imágenes `sha-8a5e19f…`). Antes, 24-11-2026 (2.10.2, imágenes `sha-a2f4da4…`; monitoreo con alarmas). Antes, 13-11-2026: desplegada la **2.10.0** (imágenes `sha-18183f5…`, mismo código salvo el número de versión;
+Actualizado: 03-12-2026 (2.12.3, imágenes `sha-8e32325…`). Antes, 03-12-2026 (2.12.2, imágenes `sha-b43af74…`). Antes, 02-12-2026 (2.12.1, imágenes `sha-b705aa5…`). Antes, 25-11-2026 (2.11.0, imágenes `sha-8a5e19f…`). Antes, 24-11-2026 (2.10.2, imágenes `sha-a2f4da4…`; monitoreo con alarmas). Antes, 13-11-2026: desplegada la **2.10.0** (imágenes `sha-18183f5…`, mismo código salvo el número de versión;
 ver `AURORA_VERSION` en el servidor). **Modelo real conectado** (PC de Juan por Tailscale; si está apagado, IA
 simulada).
 
@@ -20,6 +20,12 @@ simulada).
 **03-12-2026: correo de activación activo por SMTP (Gmail).** `EMAIL_PROVIDER=smtp`, `smtp.gmail.com:587` con STARTTLS,
 cuenta del equipo con contraseña de aplicación (la escribió Felipe en `deploy/.env`; nunca pasó por el chat). Backend
 reiniciado y prueba de inicio de sesión SMTP correcta. Los correos salen desde esa cuenta de Gmail.
+
+**03-12-2026: desplegada la 2.12.3** (`8e32325`, imágenes `sha-8e32325…`; respaldo previo
+`backups/aurora-20261203T033140Z.sql.gz`; sin migraciones). Menú «Comparador médico» (texto corto), botón de reanálisis
+visible aunque el modelo esté apagado (deshabilitado con aviso) y búsqueda de Casos solo por código con número exacto.
+Verificado: `/api/health` en 200 y comparador con 401 sin token. **Volver atrás:**
+`AURORA_VERSION=sha-b43af749a4bc5b5200de5bb9f758de7c0e5c0973`. El informe no se modificó.
 
 **03-12-2026: desplegada la 2.12.2** (`b43af74`, imágenes `sha-b43af74…`; respaldo previo
 `backups/aurora-20261203T000057Z.sql.gz`; sin migraciones). Comparador de médicos para JEFATURA, ADMINISTRATIVO y ADMIN
