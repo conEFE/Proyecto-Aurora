@@ -1,12 +1,15 @@
 # Boletín Aurora Care
 
-Hay cinco versiones del boletín n.º 1, con el mismo contenido:
+Hay ocho versiones del boletín n.º 1, con el mismo contenido:
 
 - `boletin-01.html` (**A**): sobria e institucional, todo blanco.
 - `boletin-01b.html` (**B**): más moderna, con franjas rosado pálido de la marca, la captura montada sobre la franja, pasos numerados y un cierre destacado con botón magenta. En celular muestra un recorte legible de los casos ALTA. Usa además `img/hero-cola.png` e `img/hero-cola-movil.png`.
 - `boletin-01c.html` (**C**): editorial clínica, como el resumen de una revista médica: índice, un caso ALTA paso a paso, cita y sección de IA. Usa `img/lamina.png` e `img/ia.png`.
 - `boletin-01d.html` (**D**): tarjetas redondeadas sobre fondo rosado, al estilo de las apps de salud digital.
 - `boletin-01e.html` (**E**): carta breve firmada por el equipo, con las novedades de las versiones 2.11 y 2.12 y lo que viene.
+- `boletin-01f.html` (**F**): lectura larga, un solo artículo con letra grande y una cita destacada. Usa `img/prioridad-recorte.png`.
+- `boletin-01g.html` (**G**): «El Resumen Aurora», por secciones fijas (La idea, Cómo funciona, La cifra, Lo que viene). Usa `img/ia-recorte.png`.
+- `boletin-01h.html` (**H**): cinco preguntas y respuestas para una dirección de salud. Usa `img/prioridad-recorte.png`.
 
 Todas están en **modo claro solamente**: aunque el cliente de correo esté en modo oscuro, se ve blanco y rosado.
 
@@ -17,7 +20,7 @@ Todas están en **modo claro solamente**: aunque el cliente de correo esté en m
 
 ## Cómo enviarlo (Brevo o Mailchimp)
 
-1. Crea una campaña, elige «Pegar código HTML» y pega el contenido de la versión elegida (`boletin-01.html` a `boletin-01e.html`).
+1. Crea una campaña, elige «Pegar código HTML» y pega el contenido de la versión elegida (`boletin-01.html` a `boletin-01h.html`).
 2. Sube las imágenes de `img/` que use la versión elegida a la biblioteca de imágenes de la herramienta.
    Luego reemplaza cada ruta `img/...` del HTML por las URL que te entregue.
    Un correo no puede cargar rutas relativas.
