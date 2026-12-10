@@ -1,6 +1,11 @@
 # Boletín Aurora Care
 
-`boletin-01.html` es el boletín n.º 1, listo para enviar por correo. Está en **modo claro solamente**: aunque el cliente de correo esté en modo oscuro, se ve blanco y rosado.
+Hay dos versiones del boletín n.º 1, con el mismo contenido:
+
+- `boletin-01.html` (**A**): sobria e institucional, todo blanco.
+- `boletin-01b.html` (**B**): más moderna, con franjas en los colores del logo, la captura montada sobre la franja, pasos numerados y un cierre en franja de color. En celular muestra un recorte legible de los casos ALTA. Usa además `img/banda.png`, `img/hero-cola.png` e `img/hero-cola-movil.png`. En Outlook de escritorio las franjas se ven violeta sólido, sin degradado.
+
+Ambas están en **modo claro solamente**: aunque el cliente de correo esté en modo oscuro, se ve blanco y rosado.
 
 - Mide 600 px de ancho, está armado con tablas y estilos en línea y se apila en celulares.
 - El botón tiene una versión para Outlook (VML).
@@ -10,8 +15,8 @@
 ## Cómo enviarlo (Brevo o Mailchimp)
 
 1. Crea una campaña, elige «Pegar código HTML» y pega el contenido de `boletin-01.html`.
-2. Sube las tres imágenes de `img/` a la biblioteca de imágenes de la herramienta.
-   Luego reemplaza `img/logo.png`, `img/cola.png` e `img/prioridad.png` por las URL que te entregue.
+2. Sube las imágenes de `img/` que use la versión elegida a la biblioteca de imágenes de la herramienta.
+   Luego reemplaza cada ruta `img/...` del HTML por las URL que te entregue.
    Un correo no puede cargar rutas relativas.
 3. Revisa el enlace de baja. `*|UNSUB|*` es la etiqueta de Mailchimp; en Brevo se usa `{{ unsubscribe }}`.
 4. Datos de la campaña:
