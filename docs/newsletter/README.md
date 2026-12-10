@@ -8,7 +8,7 @@ Hay cinco versiones del boletín n.º 1, con el mismo contenido:
 - `boletin-01d.html` (**D**): tarjetas redondeadas sobre fondo rosado, al estilo de las apps de salud digital.
 - `boletin-01e.html` (**E**): carta breve firmada por el equipo, con las novedades de las versiones 2.11 y 2.12 y lo que viene.
 
-Ambas están en **modo claro solamente**: aunque el cliente de correo esté en modo oscuro, se ve blanco y rosado.
+Todas están en **modo claro solamente**: aunque el cliente de correo esté en modo oscuro, se ve blanco y rosado.
 
 - Mide 600 px de ancho, está armado con tablas y estilos en línea y se apila en celulares.
 - El botón tiene una versión para Outlook (VML).
